@@ -395,8 +395,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Consent management endpoints
   
   // Check user's consent status
-  app.get('/api/consent/status', isAuthenticated, async (req: any, res) => {
+  app.get('/api/consent/status', async (req: any, res) => {
     try {
+      // Demo mode: always require consent for demo user
+      const isDemoMode = !req.isAuthenticated();
+      if (isDemoMode) {
+        return res.json({
+          hasValidConsent: false,
+          currentVersion: CURRENT_CONSENT_VERSION,
+          userConsentVersion: null,
+          consentTimestamp: null
+        });
+      }
+      
       const userId = req.user.claims.sub;
       const hasValidConsent = await storage.hasValidConsent(userId);
       const user = await storage.getUser(userId);
@@ -414,8 +425,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Accept consent
-  app.post('/api/consent/accept', isAuthenticated, async (req: any, res) => {
+  app.post('/api/consent/accept', async (req: any, res) => {
     try {
+      // Demo mode: simulate consent acceptance
+      const isDemoMode = !req.isAuthenticated();
+      if (isDemoMode) {
+        return res.json({
+          success: true,
+          consentVersion: CURRENT_CONSENT_VERSION,
+          timestamp: new Date().toISOString()
+        });
+      }
+      
       const userId = req.user.claims.sub;
       const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
       const userAgent = req.get('User-Agent') || 'unknown';
@@ -444,8 +465,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Decline consent (for audit purposes)
-  app.post('/api/consent/decline', isAuthenticated, async (req: any, res) => {
+  app.post('/api/consent/decline', async (req: any, res) => {
     try {
+      // Demo mode: simulate consent decline
+      const isDemoMode = !req.isAuthenticated();
+      if (isDemoMode) {
+        return res.json({
+          success: true,
+          message: 'Consent decline recorded'
+        });
+      }
+      
       const userId = req.user.claims.sub;
       const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
       const userAgent = req.get('User-Agent') || 'unknown';
