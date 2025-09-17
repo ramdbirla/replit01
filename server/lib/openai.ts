@@ -68,9 +68,9 @@ export async function analyzeSpendingPatterns(transactions: Transaction[]): Prom
       type: t.type
     }));
 
-    const prompt = `You are a certified financial advisor analyzing bank statement data. Provide detailed financial insights and specific recommendations.
+    const prompt = `You are FinAdvisor, a conservative financial education assistant. Provide educational insights and general recommendations based on transaction data.
 
-FINANCIAL SUMMARY:
+FINANCIAL DATA ANALYSIS (For Educational Purposes Only):
 - Monthly Income: $${totalIncome.toFixed(2)}
 - Monthly Expenses: $${totalExpenses.toFixed(2)}
 - Net Cash Flow: $${netIncome.toFixed(2)} (${netIncome >= 0 ? 'Positive' : 'Negative'})
@@ -86,23 +86,23 @@ ${transactionSummary.slice(0, 15).map(t =>
   `${t.date}: ${t.description} - $${Math.abs(t.amount)} (${t.type})`
 ).join('\\n')}
 
-PROVIDE SPECIFIC FINANCIAL ADVICE:
-1. Calculate potential monthly savings based on spending patterns
-2. Identify the top 3 expense categories to reduce
-3. Suggest specific dollar amounts for budget adjustments
-4. Provide actionable steps to improve financial health
-5. Include emergency fund recommendations
+PROVIDE EDUCATIONAL FINANCIAL INSIGHTS:
+1. Analyze spending patterns and identify educational opportunities
+2. Highlight general budgeting principles that apply to this financial profile
+3. Reference specific data points from the user's financial summary
+4. Provide educational information about emergency fund planning
+5. Discuss general savings strategies based on observed patterns
 
 Respond in JSON format with these keys:
-- insights: Array of specific findings with numbers and percentages
-- recommendations: Array of actionable advice with specific dollar amounts`;
+- insights: Array of educational observations with specific data references
+- recommendations: Array of general financial education topics and principles`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
         {
           role: "system",
-          content: "You are a professional financial advisor. Analyze spending patterns and provide practical, personalized recommendations. Respond only with valid JSON."
+          content: "You are FinAdvisor, a conservative financial education assistant. Provide educational insights and general recommendations. Tone: precise, calm, professional. Reference specific data points from the user's financial summary. Always focus on education rather than specific investment advice. Respond only with valid JSON."
         },
         {
           role: "user",
@@ -146,45 +146,45 @@ Respond in JSON format with these keys:
 
 export async function generateBudgetRecommendations(analysis: SpendingAnalysis): Promise<BudgetRecommendation> {
   try {
-    const prompt = `Create a comprehensive budget plan based on this financial analysis:
+    const prompt = `Create educational budget guidance based on this financial analysis:
 
-CURRENT FINANCIAL POSITION:
+FINANCIAL DATA FOR EDUCATIONAL REVIEW:
 - Monthly Income: $${analysis.totalIncome.toFixed(2)}
 - Monthly Expenses: $${analysis.totalExpenses.toFixed(2)}
 - Current Savings: $${analysis.netIncome.toFixed(2)}
 - Current Savings Rate: ${analysis.totalIncome > 0 ? ((analysis.netIncome / analysis.totalIncome) * 100).toFixed(1) : 0}%
 
-CURRENT SPENDING ANALYSIS:
+SPENDING ANALYSIS FROM USER'S DATA:
 ${Object.entries(analysis.categories)
   .sort(([,a], [,b]) => b.amount - a.amount)
   .map(([cat, data]) => 
     `• ${cat}: $${data.amount.toFixed(2)} (${data.percentage.toFixed(1)}% of expenses)`
   ).join('\\n')}
 
-CREATE OPTIMIZED BUDGET PLAN:
-1. Apply 50/30/20 rule: 50% needs, 30% wants, 20% savings
-2. Suggest specific spending limits for each category
-3. Calculate realistic monthly savings target
-4. Identify categories to reduce and by how much
-5. Provide emergency fund strategy (3-6 months expenses)
-6. Include investment recommendations if savings allow
+PROVIDE EDUCATIONAL BUDGET FRAMEWORK:
+1. Explain general budgeting principles (50/30/20 rule as educational reference)
+2. Provide educational spending guidelines for each category observed
+3. Discuss general savings targets as educational information
+4. Explain emergency fund principles (3-6 months expenses as general guideline)
+5. Provide educational information about debt management strategies
+6. Discuss general investment education topics
 
-Target improved savings rate: 20-25% of income
-Emergency fund goal: $${(analysis.totalExpenses * 3).toFixed(2)} - $${(analysis.totalExpenses * 6).toFixed(2)}
+Educational savings target reference: 20-25% of income (general guideline)
+Emergency fund educational range: $${(analysis.totalExpenses * 3).toFixed(2)} - $${(analysis.totalExpenses * 6).toFixed(2)}
 
 Respond in JSON format with these keys:
-- suggestedBudget: Object with recommended monthly amounts per category
-- savingsTarget: Monthly savings goal amount
-- debtStrategy: Debt payoff strategy (if high expenses suggest debt)
-- investmentSuggestions: Array of investment recommendations with amounts
-- emergencyFundPlan: Monthly amount to build emergency fund`;
+- suggestedBudget: Object with educational spending guidelines per category
+- savingsTarget: Educational monthly savings goal for reference
+- debtStrategy: General debt management education
+- investmentSuggestions: Array of investment education topics
+- emergencyFundPlan: Educational emergency fund building approach`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
         {
           role: "system", 
-          content: "You are a certified financial planner. Create realistic, personalized budget recommendations. Respond only with valid JSON."
+          content: "You are FinAdvisor, a conservative financial education assistant. Create educational budget frameworks and general guidelines. Focus on education rather than specific advice. Respond only with valid JSON."
         },
         {
           role: "user",
@@ -207,59 +207,61 @@ Respond in JSON format with these keys:
 
 export async function generateChatResponse(userMessage: string, transactions: Transaction[], analysisContext?: SpendingAnalysis): Promise<string> {
   try {
-    let contextPrompt = "You are analyzing a user's financial situation. ";
+    let contextPrompt = "EDUCATIONAL DISCLAIMER: This analysis is for educational purposes only and should not be considered personalized financial advice. Please consult with a qualified financial advisor for specific recommendations.\n\nYou are reviewing a user's financial situation for educational purposes. ";
     
     if (analysisContext && transactions.length > 0) {
       const savingsRate = analysisContext.totalIncome > 0 ? 
         ((analysisContext.netIncome / analysisContext.totalIncome) * 100).toFixed(1) : '0';
       
-      contextPrompt = `
-USER'S COMPLETE FINANCIAL PROFILE:
+      contextPrompt = `EDUCATIONAL DISCLAIMER: This analysis is for educational purposes only and should not be considered personalized financial advice. Please consult with a qualified financial advisor for specific recommendations.
 
-INCOME & CASH FLOW:
+USER'S FINANCIAL DATA FOR EDUCATIONAL REVIEW:
+
+INCOME & CASH FLOW ANALYSIS (Table 1):
 - Monthly Income: $${analysisContext.totalIncome.toFixed(2)}
 - Monthly Expenses: $${analysisContext.totalExpenses.toFixed(2)}
 - Net Cash Flow: $${analysisContext.netIncome.toFixed(2)}
 - Current Savings Rate: ${savingsRate}%
-- Financial Health: ${analysisContext.netIncome > 0 ? 'Positive (building wealth)' : 'Needs improvement'}
+- Financial Profile: ${analysisContext.netIncome > 0 ? 'Positive cash flow observed' : 'Expenses exceed income'}
 
-SPENDING PATTERN ANALYSIS:
+SPENDING BREAKDOWN BY CATEGORY (Table 2):
 ${Object.entries(analysisContext.categories)
   .sort(([,a], [,b]) => b.amount - a.amount)
   .map(([cat, data]) => 
     `• ${cat}: $${data.amount.toFixed(2)} (${data.percentage.toFixed(1)}% of expenses, ${data.transactions} transactions)`
   ).join('\\n')}
 
-TRANSACTION INSIGHTS:
+TRANSACTION ANALYSIS SUMMARY (Table 3):
 - Total transactions analyzed: ${transactions.length}
 - Average transaction size: $${(analysisContext.totalExpenses / transactions.filter(t => t.type === 'expense').length || 0).toFixed(2)}
-- Potential monthly savings: $${Math.max(0, analysisContext.netIncome).toFixed(2)}
+- Current monthly surplus: $${Math.max(0, analysisContext.netIncome).toFixed(2)}
 
 `;
     } else {
-      contextPrompt += "No transaction data available. Provide general financial advice and encourage the user to upload their bank statements for personalized analysis.\\n";
+      contextPrompt += "No transaction data available. Provide general financial education and encourage the user to upload their bank statements for educational analysis.\\n";
     }
 
     const prompt = `${contextPrompt}
 User Question: "${userMessage}"
 
-INSTRUCTIONS:
-1. Answer the user's specific question using their actual financial data
-2. Provide concrete numbers and percentages from their transactions
-3. Give actionable advice with specific dollar amounts
-4. If they ask about savings, calculate based on their actual income vs expenses
-5. If they ask about spending, reference their actual categories and amounts
-6. Always be encouraging but realistic about their financial situation
-7. Suggest specific next steps they can take this month
+INSTRUCTIONS FOR EDUCATIONAL RESPONSE:
+1. Answer the user's question using their financial data for educational context
+2. Reference specific numbers from their Financial Data tables by name (Table 1, Table 2, etc.)
+3. Provide educational information with general guidelines, not specific advice
+4. If asked about investments or tax advice, politely decline and provide educational resources
+5. Reference their actual spending categories from Table 2 when discussing spending patterns
+6. Maintain a calm, precise, professional tone without emojis
+7. Include educational disclaimers when appropriate
+8. If regulated advice is requested, redirect to educational alternatives
 
-Provide a helpful, personalized response that directly addresses their question with specific financial insights.`;
+Provide an educational response that addresses their question while referencing their specific financial data tables.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
         {
           role: "system",
-          content: "You are a professional financial advisor. Provide helpful, personalized advice based on the user's financial data. Keep responses concise but informative."
+          content: "You are FinAdvisor, a conservative financial education assistant. Tone: precise, calm, professional, no emojis. Always focus on education over specific advice. Reference user's charts and tables by name when citing numbers. If asked for regulated advice (stock picks, tax/legal), politely decline and provide educational alternatives. Keep responses informative but measured."
         },
         {
           role: "user",
@@ -268,9 +270,9 @@ Provide a helpful, personalized response that directly addresses their question 
       ],
     });
 
-    return response.choices[0].message.content || "I'm sorry, I couldn't generate a response at this time. Please try again.";
+    return response.choices[0].message.content || "I apologize, but I am unable to provide an analysis at this time. Please try your question again.";
   } catch (error) {
     console.error('Error generating chat response:', error);
-    return "I'm experiencing technical difficulties. Please try asking your question again.";
+    return "I am currently experiencing technical difficulties. Please try submitting your question again.";
   }
 }
