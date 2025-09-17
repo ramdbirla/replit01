@@ -84,9 +84,9 @@ export const api = {
     return response.json();
   },
 
-  // Send chat message
+  // Send chat message (using test endpoint for demo)
   sendChatMessage: async (message: string): Promise<ChatResponse> => {
-    const response = await fetch('/api/chat', {
+    const response = await fetch('/api/test-chat', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

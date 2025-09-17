@@ -26,6 +26,7 @@ export interface BudgetRecommendation {
   savingsTarget: number;
   debtStrategy?: string;
   investmentSuggestions: string[];
+  emergencyFundPlan?: string;
 }
 
 export async function analyzeSpendingPatterns(transactions: Transaction[]): Promise<SpendingAnalysis> {
@@ -67,25 +68,34 @@ export async function analyzeSpendingPatterns(transactions: Transaction[]): Prom
       type: t.type
     }));
 
-    const prompt = `Analyze these financial transactions and provide insights and recommendations:
+    const prompt = `You are a certified financial advisor analyzing bank statement data. Provide detailed financial insights and specific recommendations.
 
-Total Income: $${totalIncome.toFixed(2)}
-Total Expenses: $${totalExpenses.toFixed(2)}
-Net Income: $${netIncome.toFixed(2)}
+FINANCIAL SUMMARY:
+- Monthly Income: $${totalIncome.toFixed(2)}
+- Monthly Expenses: $${totalExpenses.toFixed(2)}
+- Net Cash Flow: $${netIncome.toFixed(2)} (${netIncome >= 0 ? 'Positive' : 'Negative'})
+- Savings Rate: ${totalIncome > 0 ? ((netIncome / totalIncome) * 100).toFixed(1) : 0}%
 
-Category Breakdown:
+SPENDING BREAKDOWN BY CATEGORY:
 ${Object.entries(categories).map(([cat, data]) => 
-  `${cat}: $${data.amount.toFixed(2)} (${data.percentage.toFixed(1)}%, ${data.transactions} transactions)`
+  `• ${cat}: $${data.amount.toFixed(2)} (${data.percentage.toFixed(1)}% of total, ${data.transactions} transactions)`
 ).join('\\n')}
 
-Recent Transactions Sample:
-${transactionSummary.slice(0, 20).map(t => 
-  `${t.date}: ${t.description} - $${t.amount} (${t.type})`
+RECENT TRANSACTION PATTERNS:
+${transactionSummary.slice(0, 15).map(t => 
+  `${t.date}: ${t.description} - $${Math.abs(t.amount)} (${t.type})`
 ).join('\\n')}
 
-Provide financial insights and actionable recommendations in JSON format with these keys:
-- insights: Array of key findings about spending patterns
-- recommendations: Array of specific actionable recommendations`;
+PROVIDE SPECIFIC FINANCIAL ADVICE:
+1. Calculate potential monthly savings based on spending patterns
+2. Identify the top 3 expense categories to reduce
+3. Suggest specific dollar amounts for budget adjustments
+4. Provide actionable steps to improve financial health
+5. Include emergency fund recommendations
+
+Respond in JSON format with these keys:
+- insights: Array of specific findings with numbers and percentages
+- recommendations: Array of actionable advice with specific dollar amounts`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
@@ -136,22 +146,38 @@ Provide financial insights and actionable recommendations in JSON format with th
 
 export async function generateBudgetRecommendations(analysis: SpendingAnalysis): Promise<BudgetRecommendation> {
   try {
-    const prompt = `Based on this spending analysis, create a personalized budget recommendation:
+    const prompt = `Create a comprehensive budget plan based on this financial analysis:
 
-Income: $${analysis.totalIncome.toFixed(2)}
-Current Expenses: $${analysis.totalExpenses.toFixed(2)}
-Net Income: $${analysis.netIncome.toFixed(2)}
+CURRENT FINANCIAL POSITION:
+- Monthly Income: $${analysis.totalIncome.toFixed(2)}
+- Monthly Expenses: $${analysis.totalExpenses.toFixed(2)}
+- Current Savings: $${analysis.netIncome.toFixed(2)}
+- Current Savings Rate: ${analysis.totalIncome > 0 ? ((analysis.netIncome / analysis.totalIncome) * 100).toFixed(1) : 0}%
 
-Current Spending by Category:
-${Object.entries(analysis.categories).map(([cat, data]) => 
-  `${cat}: $${data.amount.toFixed(2)} (${data.percentage.toFixed(1)}%)`
-).join('\\n')}
+CURRENT SPENDING ANALYSIS:
+${Object.entries(analysis.categories)
+  .sort(([,a], [,b]) => b.amount - a.amount)
+  .map(([cat, data]) => 
+    `• ${cat}: $${data.amount.toFixed(2)} (${data.percentage.toFixed(1)}% of expenses)`
+  ).join('\\n')}
 
-Create a budget recommendation following the 50/30/20 rule where appropriate, with specific amounts for each category. Include savings targets and investment suggestions. Respond in JSON format with these keys:
-- suggestedBudget: Object with category amounts
+CREATE OPTIMIZED BUDGET PLAN:
+1. Apply 50/30/20 rule: 50% needs, 30% wants, 20% savings
+2. Suggest specific spending limits for each category
+3. Calculate realistic monthly savings target
+4. Identify categories to reduce and by how much
+5. Provide emergency fund strategy (3-6 months expenses)
+6. Include investment recommendations if savings allow
+
+Target improved savings rate: 20-25% of income
+Emergency fund goal: $${(analysis.totalExpenses * 3).toFixed(2)} - $${(analysis.totalExpenses * 6).toFixed(2)}
+
+Respond in JSON format with these keys:
+- suggestedBudget: Object with recommended monthly amounts per category
 - savingsTarget: Monthly savings goal amount
-- debtStrategy: String with debt management advice (if applicable)
-- investmentSuggestions: Array of investment recommendations`;
+- debtStrategy: Debt payoff strategy (if high expenses suggest debt)
+- investmentSuggestions: Array of investment recommendations with amounts
+- emergencyFundPlan: Monthly amount to build emergency fund`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
@@ -181,27 +207,52 @@ Create a budget recommendation following the 50/30/20 rule where appropriate, wi
 
 export async function generateChatResponse(userMessage: string, transactions: Transaction[], analysisContext?: SpendingAnalysis): Promise<string> {
   try {
-    let contextPrompt = "";
+    let contextPrompt = "You are analyzing a user's financial situation. ";
     
-    if (analysisContext) {
+    if (analysisContext && transactions.length > 0) {
+      const savingsRate = analysisContext.totalIncome > 0 ? 
+        ((analysisContext.netIncome / analysisContext.totalIncome) * 100).toFixed(1) : '0';
+      
       contextPrompt = `
-User's Financial Context:
+USER'S COMPLETE FINANCIAL PROFILE:
+
+INCOME & CASH FLOW:
 - Monthly Income: $${analysisContext.totalIncome.toFixed(2)}
 - Monthly Expenses: $${analysisContext.totalExpenses.toFixed(2)}
-- Net Income: $${analysisContext.netIncome.toFixed(2)}
-- Top Spending Categories: ${Object.entries(analysisContext.categories)
+- Net Cash Flow: $${analysisContext.netIncome.toFixed(2)}
+- Current Savings Rate: ${savingsRate}%
+- Financial Health: ${analysisContext.netIncome > 0 ? 'Positive (building wealth)' : 'Needs improvement'}
+
+SPENDING PATTERN ANALYSIS:
+${Object.entries(analysisContext.categories)
   .sort(([,a], [,b]) => b.amount - a.amount)
-  .slice(0, 5)
-  .map(([cat, data]) => `${cat}: $${data.amount.toFixed(2)}`)
-  .join(', ')}
+  .map(([cat, data]) => 
+    `• ${cat}: $${data.amount.toFixed(2)} (${data.percentage.toFixed(1)}% of expenses, ${data.transactions} transactions)`
+  ).join('\\n')}
+
+TRANSACTION INSIGHTS:
+- Total transactions analyzed: ${transactions.length}
+- Average transaction size: $${(analysisContext.totalExpenses / transactions.filter(t => t.type === 'expense').length || 0).toFixed(2)}
+- Potential monthly savings: $${Math.max(0, analysisContext.netIncome).toFixed(2)}
+
 `;
+    } else {
+      contextPrompt += "No transaction data available. Provide general financial advice and encourage the user to upload their bank statements for personalized analysis.\\n";
     }
 
     const prompt = `${contextPrompt}
+User Question: "${userMessage}"
 
-User Question: ${userMessage}
+INSTRUCTIONS:
+1. Answer the user's specific question using their actual financial data
+2. Provide concrete numbers and percentages from their transactions
+3. Give actionable advice with specific dollar amounts
+4. If they ask about savings, calculate based on their actual income vs expenses
+5. If they ask about spending, reference their actual categories and amounts
+6. Always be encouraging but realistic about their financial situation
+7. Suggest specific next steps they can take this month
 
-Provide helpful, personalized financial advice based on their data. Be specific and actionable.`;
+Provide a helpful, personalized response that directly addresses their question with specific financial insights.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",

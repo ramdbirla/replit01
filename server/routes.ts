@@ -6,6 +6,7 @@ import { db } from "./db";
 import { processCSV } from "./lib/csvProcessor";
 import { analyzeSpendingPatterns, generateBudgetRecommendations, generateChatResponse } from "./lib/openai";
 import { insertTransactionSchema, insertConversationSchema, insertConsentAuditSchema, type Message, CURRENT_CONSENT_VERSION, transactions } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
 
@@ -96,6 +97,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('CSV test error:', error);
       res.status(500).json({ 
         error: 'Failed to process CSV file',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // SIMPLIFIED TEST ROUTE: Chat with AI financial analysis (no authentication)
+  app.post('/api/test-chat', async (req: any, res) => {
+    try {
+      const { message } = req.body;
+      
+      if (!message || typeof message !== 'string') {
+        return res.status(400).json({ error: 'Message is required' });
+      }
+
+      const testUserId = 'test-user-demo';
+      console.log('=== TEST CHAT ===');
+      console.log('User message:', message);
+      console.log('Getting transactions for test user:', testUserId);
+      
+      // Get user's financial transactions directly from database
+      const transactions = await db.select().from(transactions).where(eq(transactions.userId, testUserId));
+      console.log('Found transactions:', transactions.length);
+      
+      let analysisContext;
+      
+      if (transactions.length > 0) {
+        console.log('Analyzing spending patterns...');
+        analysisContext = await analyzeSpendingPatterns(transactions);
+        console.log('Analysis completed:', {
+          totalIncome: analysisContext.totalIncome,
+          totalExpenses: analysisContext.totalExpenses,
+          netIncome: analysisContext.netIncome,
+          categoryCount: Object.keys(analysisContext.categories).length
+        });
+      }
+
+      // Generate AI response with financial context
+      console.log('Generating AI response...');
+      const aiResponse = await generateChatResponse(message, transactions, analysisContext);
+      console.log('AI response length:', aiResponse.length);
+
+      res.json({
+        response: aiResponse,
+        hasTransactionData: transactions.length > 0,
+        transactionCount: transactions.length,
+        analysis: analysisContext || null,
+        testMode: true
+      });
+    } catch (error) {
+      console.error('Test chat error:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate response',
+        response: "I'm experiencing technical difficulties. Please try again.",
         details: error instanceof Error ? error.message : 'Unknown error'
       });
     }
