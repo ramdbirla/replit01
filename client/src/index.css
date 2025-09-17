@@ -399,15 +399,15 @@
   }
   
   .fintech-metric {
-    @apply text-financial-large text-foreground;
+    @apply text-financial-large;
   }
   
   .fintech-metric-large {
-    @apply text-financial-xl text-foreground;
+    @apply text-financial-xl;
   }
   
   .fintech-metric-xl {
-    @apply text-financial-2xl text-foreground;
+    @apply text-financial-2xl;
   }
   
   .chart-container {
