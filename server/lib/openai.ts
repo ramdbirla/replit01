@@ -17,6 +17,13 @@ export interface SpendingAnalysis {
   };
   insights: string[];
   recommendations: string[];
+  monthlyTrends?: Array<{
+    month: string;
+    income: number;
+    expenses: number;
+    net: number;
+  }>;
+  transactionCount?: number;
 }
 
 export interface BudgetRecommendation {
