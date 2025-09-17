@@ -2,26 +2,62 @@ import OpenAI from "openai";
 import type { Transaction } from "@shared/schema";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+// For Azure OpenAI, we use "gpt-4" as the deployment name
 
 // Cache OpenAI client to allow for dynamic API key updates
 let cachedKey: string | undefined;
+let cachedEndpoint: string | undefined;
 let cachedClient: OpenAI | null = null;
+let isUsingAzure: boolean = false;
 
 function getOpenAI(): OpenAI {
-  const key = process.env.OPENAI_API_KEY?.trim();
-  if (!key) {
-    throw new Error("OPENAI_API_KEY environment variable is not set");
+  // Try Azure OpenAI first, then fall back to regular OpenAI
+  const azureKey = process.env.AZURE_OPENAI_API_KEY?.trim();
+  const azureEndpoint = process.env.AZURE_OPENAI_ENDPOINT?.trim();
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+  
+  let key: string;
+  let endpoint: string | undefined;
+  let isAzure = false;
+  
+  if (azureKey && azureEndpoint) {
+    key = azureKey;
+    endpoint = azureEndpoint;
+    isAzure = true;
+  } else if (openaiKey) {
+    key = openaiKey;
+    endpoint = undefined;
+    isAzure = false;
+  } else {
+    throw new Error("Neither AZURE_OPENAI_API_KEY + AZURE_OPENAI_ENDPOINT nor OPENAI_API_KEY environment variables are set");
   }
   
-  // Return cached client if key hasn't changed
-  if (cachedClient && key === cachedKey) {
+  // Return cached client if key and endpoint haven't changed
+  if (cachedClient && key === cachedKey && endpoint === cachedEndpoint) {
     return cachedClient;
   }
   
-  // Create new client with updated key
+  // Create new client with updated configuration
   cachedKey = key;
-  cachedClient = new OpenAI({ apiKey: key });
-  console.log(`OpenAI client initialized with key: ${key.substring(0, 4)}****`);
+  cachedEndpoint = endpoint;
+  
+  if (isAzure) {
+    cachedClient = new OpenAI({
+      apiKey: key,
+      baseURL: `${endpoint}/openai/deployments/gpt-4/`,
+      defaultQuery: { 'api-version': '2024-06-01' },
+      defaultHeaders: {
+        'api-key': key,
+      },
+    });
+    isUsingAzure = true;
+    console.log(`Azure OpenAI client initialized with endpoint: ${endpoint}`);
+  } else {
+    cachedClient = new OpenAI({ apiKey: key });
+    isUsingAzure = false;
+    console.log(`OpenAI client initialized with key: ${key.substring(0, 4)}****`);
+  }
+  
   return cachedClient;
 }
 
@@ -126,7 +162,7 @@ Respond in JSON format with these keys:
 - recommendations: Array of general financial education topics and principles`;
 
     const response = await getOpenAI().chat.completions.create({
-      model: "gpt-5",
+      model: isUsingAzure ? "gpt-4" : "gpt-5",
       messages: [
         {
           role: "system",
@@ -208,7 +244,7 @@ Respond in JSON format with these keys:
 - emergencyFundPlan: Educational emergency fund building approach`;
 
     const response = await getOpenAI().chat.completions.create({
-      model: "gpt-5",
+      model: isUsingAzure ? "gpt-4" : "gpt-5",
       messages: [
         {
           role: "system", 
@@ -285,7 +321,7 @@ INSTRUCTIONS FOR EDUCATIONAL RESPONSE:
 Provide an educational response that addresses their question while referencing their specific financial data tables.`;
 
     const response = await getOpenAI().chat.completions.create({
-      model: "gpt-5",
+      model: isUsingAzure ? "gpt-4" : "gpt-5",
       messages: [
         {
           role: "system",
