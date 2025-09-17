@@ -1,15 +1,19 @@
 import { useState, useCallback } from "react";
-import { Upload, FileText, X, CheckCircle } from "lucide-react";
+import { Upload, FileText, X, CheckCircle, AlertCircle } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { api, type UploadResult } from "@/lib/api";
 import fileUploadImg from "@assets/generated_images/File_upload_illustration_3ad0150a.png";
 
 interface FileUploadProps {
   onFileUpload?: (files: File[]) => void;
+  onUploadComplete?: (result: UploadResult) => void;
 }
 
-export default function FileUpload({ onFileUpload }: FileUploadProps) {
+export default function FileUpload({ onFileUpload, onUploadComplete }: FileUploadProps) {
+  const { toast } = useToast();
   const [dragActive, setDragActive] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -52,11 +56,41 @@ export default function FileUpload({ onFileUpload }: FileUploadProps) {
   }, []);
 
   const handleUpload = async () => {
+    if (files.length === 0) return;
+    
     setUploading(true);
-    // Simulate upload
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setUploading(false);
-    console.log('Files uploaded:', files);
+    try {
+      // Only upload the first CSV file for now
+      const file = files.find(f => f.name.endsWith('.csv'));
+      if (!file) {
+        toast({
+          title: "Error",
+          description: "Please select a CSV file.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      const result = await api.uploadCSV(file);
+      
+      toast({
+        title: "Success!",
+        description: `Processed ${result.transactionCount} transactions with AI analysis completed.`
+      });
+      
+      onUploadComplete?.(result);
+      setFiles([]);
+      
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast({
+        title: "Upload Failed",
+        description: error instanceof Error ? error.message : "Unknown error occurred",
+        variant: "destructive"
+      });
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (

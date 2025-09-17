@@ -1,0 +1,111 @@
+1) Onboarding & Auth
+
+US1 — Sign up & login
+As a user, I want to sign up and log in securely so my data is private.
+DoD: Email+password with bcrypt; JWT session; rate-limited login; logout; protected API routes; minimal profile stored; happy & sad path tests.
+
+US2 — Consent & data policy
+As a user, I want to accept data-use terms before uploading statements.
+DoD: Mandatory consent modal; versioned policy stored with timestamp; API blocks uploads without consent; audit log entry.
+
+2) Bank Statement Ingestion (CSV)
+
+US3 — CSV upload
+As a user, I want to upload my bank statement CSV.
+DoD: Drag-drop & file picker; 20MB limit; MIME/type/size validation; server-side streaming parse; virus scan placeholder; S3/local storage with signed URLs; errors surfaced in UI.
+
+US4 — Header mapping & preview
+As a user, I want to map CSV columns to date/description/amount/balance/category and preview before import.
+DoD: Auto-detect common schemas; manual mapping UI; 100-row preview; date/amount format validation; save mapping template per bank.
+
+US5 — Import & dedupe
+As a user, I want transactions imported without duplicates.
+DoD: Idempotent upsert by hash (date+amount+desc); timezone-normalized dates; cents-accurate decimals; import summary (added/updated/skipped).
+
+3) Data Processing
+
+US6 — Categorization
+As a user, I want my transactions auto-categorized.
+DoD: Rules-based baseline + model-assisted tag; confidence score; manual recategorization with learnable rule; reprocess on rule change; category coverage ≥95% on sample set.
+
+US7 — Merchant normalization
+As a user, I want merchant names cleaned (e.g., “AMZN Mktp US*”).
+DoD: Regex + dictionary normalization; canonical merchant field; unit tests on common edge cases.
+
+4) AI Insights Engine
+
+US8 — Spend & save patterns
+As a user, I want AI to summarize spending, recurring bills, and savings rate.
+DoD: Feature extractors (monthly totals, volatility, recurring detection via interval clustering); prompt with safe financial-disclaimer; JSON output schema; unit/e2e tests with fixture CSVs.
+
+US9 — Budget recommendations
+As a user, I want a suggested budget based on my history.
+DoD: 50/30/20 baseline + adaptive adjustments; category caps; rationale text; exportable JSON plan; acceptance test validates math & rounding.
+
+US10 — Loan repayment strategy
+As a user, I want avalanche/snowball payoff plans.
+DoD: Inputs: principal, APR, min payment; outputs: schedule, interest saved, payoff date; handles extra payments; correctness tests vs known calculators.
+
+US11 — Investment suggestions (education-only)
+As a user, I want risk-based, education-only investment suggestions.
+DoD: Risk questionnaire; model outputs diversified ETF-style allocations (no tickers required) with fees/tax caveats; suitability disclaimers; avoids personalized security picks.
+
+5) Chatbot UX
+
+US12 — Conversational recommendations
+As a user, I want to chat and ask questions about my finances.
+DoD: Chat UI (streaming tokens); system & tool-use prompts; tools: get_spend_summary, get_budget_plan, get_loan_plan; function-call schema validation; citations to charts/tables where applicable.
+
+US13 — Context & memory
+As a user, I want the bot to remember recent context within a session.
+DoD: Conversation store with sliding window; PII redaction in logs; clear “Reset chat” button; session timeout.
+
+US14 — Safety & guardrails
+As a user, I want safe, non-prescriptive advice with disclosures.
+DoD: Prompt layers enforce: no tax/legal/individual investment advice; emergency-flag phrases trigger escalation to generic guidance; disclaimers in first answer per session.
+
+6) Visualizations
+
+US15 — Spend trends & category breakdown
+As a user, I want charts for monthly trend and category pie.
+DoD: Recharts or Chart.js; responsive; accessible labels; hover tooltips; sync to selected time range; export PNG.
+
+US16 — Recurring bills & cashflow calendar
+As a user, I want to see upcoming recurring debits.
+DoD: Calendar view; detected recurrence with next date; monthly cashflow bar/line; toggle include/exclude categories.
+
+US17 — Budget vs actuals
+As a user, I want to track actuals against the suggested budget.
+DoD: Progress bars per category; alerts when nearing cap; CSV export; snapshot per month.
+
+7) Settings & Controls
+
+US18 — Model provider switch
+As an admin, I want to choose OpenAI or a local LLM.
+DoD: Config screen; API keys/endpoint stored securely (KMS/.env vault); health-check; fallback path; latency/timeout controls.
+
+US19 — Data retention & delete
+As a user, I want to delete my data.
+DoD: One-click delete account & data; hard delete of files and rows; audit log entry; confirmation email; tested.
+
+US20 — Notifications
+As a user, I want optional monthly summaries.
+DoD: Email job with unsubscribe; summary PDF/HTML; link back to app; respects time zone.
+
+8) Platform/Non-Functional
+
+US21 — Performance & scalability
+As an operator, I want smooth performance on 100k+ transactions.
+DoD: Streaming CSV parse; DB indexes on (user_id, date, merchant); p95 < 1.5s for insights; load test report.
+
+US22 — Observability & QA
+As a developer, I want logs, metrics, tests, and CI.
+DoD: Structured logs; request IDs; error tracking; 80%+ unit coverage on core services; Playwright e2e for critical paths; GitHub Actions CI with lint/tests/build.
+
+US23 — Security & compliance basics
+As an operator, I want baseline security.
+DoD: HTTPS only; CORS locked; input validation; OWASP top-10 checks; secrets not logged; least-priv DB role; privacy banner.
+
+US24 — Error handling & UX polish
+As a user, I want clear errors and retries.
+DoD: Retry for transient 5xx; friendly error toasts; empty states; skeleton loaders; accessibility audit (WCAG AA).

@@ -1,9 +1,12 @@
 import { 
   type User, type InsertUser, type Transaction, type InsertTransaction,
   type Conversation, type InsertConversation, type FinancialAnalysis, 
-  type InsertFinancialAnalysis, type Message 
+  type InsertFinancialAnalysis, type Message,
+  users, transactions, conversations, financialAnalysis
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { and, eq, desc, between } from "drizzle-orm";
+import { db } from "./db";
 
 export interface IStorage {
   // User methods
@@ -29,6 +32,7 @@ export interface IStorage {
   getLatestAnalysis(userId: string, analysisType: string): Promise<FinancialAnalysis | undefined>;
 }
 
+// Legacy MemStorage class kept for reference - using PostgresStorage now
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private transactions: Map<string, Transaction>;
@@ -170,4 +174,108 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export class PostgresStorage implements IStorage {
+  // User methods
+  async getUser(id: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.username, username)).limit(1);
+    return result[0];
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
+  }
+
+  // Transaction methods
+  async createTransaction(insertTransaction: InsertTransaction): Promise<Transaction> {
+    const result = await db.insert(transactions).values(insertTransaction).returning();
+    return result[0];
+  }
+
+  async createTransactions(insertTransactions: InsertTransaction[]): Promise<Transaction[]> {
+    if (insertTransactions.length === 0) return [];
+    const result = await db.insert(transactions).values(insertTransactions).returning();
+    return result;
+  }
+
+  async getTransactionsByUserId(userId: string): Promise<Transaction[]> {
+    return await db.select().from(transactions)
+      .where(eq(transactions.userId, userId))
+      .orderBy(desc(transactions.date));
+  }
+
+  async getTransactionsByUserIdAndDateRange(userId: string, startDate: Date, endDate: Date): Promise<Transaction[]> {
+    return await db.select().from(transactions)
+      .where(
+        and(
+          eq(transactions.userId, userId),
+          between(transactions.date, startDate, endDate)
+        )
+      )
+      .orderBy(desc(transactions.date));
+  }
+
+  // Conversation methods
+  async createConversation(insertConversation: InsertConversation): Promise<Conversation> {
+    const result = await db.insert(conversations).values(insertConversation).returning();
+    return result[0];
+  }
+
+  async updateConversation(id: string, messages: Message[]): Promise<Conversation | undefined> {
+    const result = await db.update(conversations)
+      .set({ 
+        messages: messages as any, // JSON field
+        updatedAt: new Date()
+      })
+      .where(eq(conversations.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async getConversationsByUserId(userId: string): Promise<Conversation[]> {
+    return await db.select().from(conversations)
+      .where(eq(conversations.userId, userId))
+      .orderBy(desc(conversations.updatedAt));
+  }
+
+  async getLatestConversation(userId: string): Promise<Conversation | undefined> {
+    const result = await db.select().from(conversations)
+      .where(eq(conversations.userId, userId))
+      .orderBy(desc(conversations.updatedAt))
+      .limit(1);
+    return result[0];
+  }
+
+  // Financial analysis methods
+  async createFinancialAnalysis(insertAnalysis: InsertFinancialAnalysis): Promise<FinancialAnalysis> {
+    const result = await db.insert(financialAnalysis).values(insertAnalysis).returning();
+    return result[0];
+  }
+
+  async getFinancialAnalysesByUserId(userId: string): Promise<FinancialAnalysis[]> {
+    return await db.select().from(financialAnalysis)
+      .where(eq(financialAnalysis.userId, userId))
+      .orderBy(desc(financialAnalysis.createdAt));
+  }
+
+  async getLatestAnalysis(userId: string, analysisType: string): Promise<FinancialAnalysis | undefined> {
+    const result = await db.select().from(financialAnalysis)
+      .where(
+        and(
+          eq(financialAnalysis.userId, userId),
+          eq(financialAnalysis.analysisType, analysisType)
+        )
+      )
+      .orderBy(desc(financialAnalysis.createdAt))
+      .limit(1);
+    return result[0];
+  }
+}
+
+// Export the PostgreSQL-based storage instead of MemStorage
+export const storage = new PostgresStorage();

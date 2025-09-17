@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
 
 interface Message {
   id: string;
@@ -17,6 +19,7 @@ interface ChatInterfaceProps {
 }
 
 export default function ChatInterface({ onSendMessage }: ChatInterfaceProps) {
+  const { toast } = useToast();
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "1",
@@ -40,38 +43,50 @@ export default function ChatInterface({ onSendMessage }: ChatInterfaceProps) {
   const handleSend = async () => {
     if (!inputValue.trim()) return;
 
+    const messageContent = inputValue;
     const userMessage: Message = {
       id: Date.now().toString(),
-      content: inputValue,
+      content: messageContent,
       sender: "user",
       timestamp: new Date()
     };
 
     setMessages(prev => [...prev, userMessage]);
     setInputValue("");
-    onSendMessage?.(inputValue);
+    onSendMessage?.(messageContent);
 
-    // Simulate AI response
+    // Get AI response from backend
     setIsTyping(true);
-    setTimeout(() => {
-      const responses = [
-        "Based on your spending patterns, I recommend creating a 50/30/20 budget: 50% for needs, 30% for wants, and 20% for savings and debt repayment.",
-        "I notice you have high monthly dining expenses. Consider meal planning to reduce costs by 25-30%.",
-        "Your emergency fund looks good! For investments, consider low-cost index funds based on your risk tolerance.",
-        "I can help you create a debt snowball strategy for your credit cards. Would you like me to prioritize by balance or interest rate?",
-        "Your income is steady. I recommend automating 15% of your income to savings and investments for long-term wealth building."
-      ];
+    try {
+      const response = await api.sendChatMessage(messageContent);
       
       const botMessage: Message = {
         id: Date.now().toString(),
-        content: responses[Math.floor(Math.random() * responses.length)],
+        content: response.response,
         sender: "bot",
         timestamp: new Date()
       };
       
       setMessages(prev => [...prev, botMessage]);
+    } catch (error) {
+      console.error('Chat error:', error);
+      const errorMessage: Message = {
+        id: Date.now().toString(),
+        content: "I'm experiencing technical difficulties. Please try again.",
+        sender: "bot",
+        timestamp: new Date()
+      };
+      
+      setMessages(prev => [...prev, errorMessage]);
+      
+      toast({
+        title: "Chat Error",
+        description: "Failed to get AI response. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
