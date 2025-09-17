@@ -1,19 +1,104 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FileUpload from "@/components/FileUpload";
 import Charts from "@/components/Charts";
+import ConsentModal from "@/components/ConsentModal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CheckCircle, Upload as UploadIcon } from "lucide-react";
 import { type UploadResult, type FinancialAnalysis } from "@/lib/api";
+import { api } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Upload() {
   const [uploadResult, setUploadResult] = useState<UploadResult | null>(null);
   const [analysisData, setAnalysisData] = useState<FinancialAnalysis | null>(null);
+  const [showConsentModal, setShowConsentModal] = useState(false);
+  const [hasValidConsent, setHasValidConsent] = useState<boolean | null>(null);
+  const [consentLoading, setConsentLoading] = useState(false);
+  const { toast } = useToast();
+
+  // Check consent status on component mount
+  useEffect(() => {
+    const checkConsent = async () => {
+      try {
+        const consentStatus = await api.getConsentStatus();
+        setHasValidConsent(consentStatus.hasValidConsent);
+        if (!consentStatus.hasValidConsent) {
+          setShowConsentModal(true);
+        }
+      } catch (error) {
+        console.error('Failed to check consent status:', error);
+        // Assume consent is required if we can't check
+        setHasValidConsent(false);
+        setShowConsentModal(true);
+      }
+    };
+
+    checkConsent();
+  }, []);
 
   const handleUploadComplete = (result: UploadResult) => {
     setUploadResult(result);
     if (result.analysis) {
       setAnalysisData(result.analysis);
+    }
+  };
+
+  const handleUploadError = (error: Error) => {
+    // Check if error is due to missing consent
+    if (error.message.includes('CONSENT_REQUIRED') || error.message.includes('Data consent required')) {
+      setHasValidConsent(false);
+      setShowConsentModal(true);
+      toast({
+        title: "Consent Required",
+        description: "You must accept the data use policy before uploading financial statements.",
+        variant: "destructive"
+      });
+    } else {
+      toast({
+        title: "Upload Error",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleConsentAccept = async () => {
+    setConsentLoading(true);
+    try {
+      await api.acceptConsent();
+      setHasValidConsent(true);
+      setShowConsentModal(false);
+      toast({
+        title: "Consent Accepted",
+        description: "Thank you for accepting our data use policy. You can now upload your bank statements.",
+      });
+    } catch (error) {
+      console.error('Failed to accept consent:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save consent. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setConsentLoading(false);
+    }
+  };
+
+  const handleConsentDecline = async () => {
+    setConsentLoading(true);
+    try {
+      await api.declineConsent();
+      setShowConsentModal(false);
+      toast({
+        title: "Consent Declined",
+        description: "Without data consent, you cannot upload financial statements for analysis.",
+        variant: "destructive"
+      });
+    } catch (error) {
+      console.error('Failed to record consent decline:', error);
+    } finally {
+      setConsentLoading(false);
     }
   };
 
@@ -25,6 +110,14 @@ export default function Upload() {
           Upload your bank statements for AI-powered financial analysis and personalized recommendations.
         </p>
       </div>
+
+      {/* Consent Modal */}
+      <ConsentModal
+        isOpen={showConsentModal}
+        onAccept={handleConsentAccept}
+        onDecline={handleConsentDecline}
+        loading={consentLoading}
+      />
 
       {!uploadResult ? (
         <Card>
@@ -41,6 +134,8 @@ export default function Upload() {
             <FileUpload 
               onFileUpload={(files) => console.log('Files selected:', files)}
               onUploadComplete={handleUploadComplete}
+              onUploadError={handleUploadError}
+              disabled={!hasValidConsent}
             />
           </CardContent>
         </Card>

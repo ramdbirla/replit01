@@ -10,9 +10,11 @@ import fileUploadImg from "@assets/generated_images/File_upload_illustration_3ad
 interface FileUploadProps {
   onFileUpload?: (files: File[]) => void;
   onUploadComplete?: (result: UploadResult) => void;
+  onUploadError?: (error: Error) => void;
+  disabled?: boolean;
 }
 
-export default function FileUpload({ onFileUpload, onUploadComplete }: FileUploadProps) {
+export default function FileUpload({ onFileUpload, onUploadComplete, onUploadError, disabled = false }: FileUploadProps) {
   const { toast } = useToast();
   const [dragActive, setDragActive] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -33,6 +35,8 @@ export default function FileUpload({ onFileUpload, onUploadComplete }: FileUploa
     e.stopPropagation();
     setDragActive(false);
 
+    if (disabled) return;
+
     const droppedFiles = Array.from(e.dataTransfer.files);
     const validFiles = droppedFiles.filter(
       file => file.type === "application/pdf" || 
@@ -43,13 +47,14 @@ export default function FileUpload({ onFileUpload, onUploadComplete }: FileUploa
     
     setFiles(prev => [...prev, ...validFiles]);
     onFileUpload?.(validFiles);
-  }, [onFileUpload]);
+  }, [onFileUpload, disabled]);
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    if (disabled) return;
     const selectedFiles = Array.from(e.target.files || []);
     setFiles(prev => [...prev, ...selectedFiles]);
     onFileUpload?.(selectedFiles);
-  }, [onFileUpload]);
+  }, [onFileUpload, disabled]);
 
   const removeFile = useCallback((index: number) => {
     setFiles(prev => prev.filter((_, i) => i !== index));
@@ -83,11 +88,18 @@ export default function FileUpload({ onFileUpload, onUploadComplete }: FileUploa
       
     } catch (error) {
       console.error('Upload error:', error);
-      toast({
-        title: "Upload Failed",
-        description: error instanceof Error ? error.message : "Unknown error occurred",
-        variant: "destructive"
-      });
+      const uploadError = error instanceof Error ? error : new Error('Unknown error occurred');
+      
+      // Call error handler if provided, otherwise show toast
+      if (onUploadError) {
+        onUploadError(uploadError);
+      } else {
+        toast({
+          title: "Upload Failed",
+          description: uploadError.message,
+          variant: "destructive"
+        });
+      }
     } finally {
       setUploading(false);
     }
@@ -96,13 +108,15 @@ export default function FileUpload({ onFileUpload, onUploadComplete }: FileUploa
   return (
     <div className="space-y-6">
       <Card
-        className={`p-8 border-2 border-dashed transition-colors hover-elevate ${
-          dragActive ? "border-primary bg-primary/5" : "border-muted"
+        className={`p-8 border-2 border-dashed transition-colors ${
+          disabled ? "opacity-50 cursor-not-allowed" : "hover-elevate"
+        } ${
+          dragActive && !disabled ? "border-primary bg-primary/5" : "border-muted"
         }`}
-        onDragEnter={handleDrag}
-        onDragLeave={handleDrag}
-        onDragOver={handleDrag}
-        onDrop={handleDrop}
+        onDragEnter={!disabled ? handleDrag : undefined}
+        onDragLeave={!disabled ? handleDrag : undefined}
+        onDragOver={!disabled ? handleDrag : undefined}
+        onDrop={!disabled ? handleDrop : undefined}
       >
         <div className="text-center space-y-4">
           <img 
@@ -129,12 +143,18 @@ export default function FileUpload({ onFileUpload, onUploadComplete }: FileUploa
             className="hidden"
             id="file-upload"
             data-testid="input-file-upload"
+            disabled={disabled}
           />
           <label htmlFor="file-upload">
-            <Button variant="outline" className="cursor-pointer" asChild>
+            <Button 
+              variant="outline" 
+              className="cursor-pointer" 
+              disabled={disabled}
+              asChild
+            >
               <span data-testid="button-select-files">
                 <Upload className="w-4 h-4 mr-2" />
-                Select Files
+                {disabled ? "Consent Required" : "Select Files"}
               </span>
             </Button>
           </label>
@@ -170,12 +190,13 @@ export default function FileUpload({ onFileUpload, onUploadComplete }: FileUploa
             ))}
             <Button 
               onClick={handleUpload} 
-              disabled={uploading}
+              disabled={uploading || disabled}
               data-testid="button-upload-files"
               className="w-full"
             >
-              {uploading ? "Uploading..." : "Upload & Analyze"}
-              {!uploading && <CheckCircle className="w-4 h-4 ml-2" />}
+              {uploading ? "Uploading..." : disabled ? "Consent Required" : "Upload & Analyze"}
+              {!uploading && !disabled && <CheckCircle className="w-4 h-4 ml-2" />}
+              {disabled && <AlertCircle className="w-4 h-4 ml-2" />}
             </Button>
           </div>
         </Card>

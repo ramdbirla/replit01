@@ -4,7 +4,8 @@ import multer from "multer";
 import { storage } from "./storage";
 import { processCSV } from "./lib/csvProcessor";
 import { analyzeSpendingPatterns, generateBudgetRecommendations, generateChatResponse } from "./lib/openai";
-import { insertTransactionSchema, insertConversationSchema, type Message } from "@shared/schema";
+import { insertTransactionSchema, insertConversationSchema, insertConsentAuditSchema, type Message, CURRENT_CONSENT_VERSION } from "@shared/schema";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
 
 // Configure multer for file uploads
@@ -23,23 +24,47 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Demo user for now - in real app, use proper authentication
-  const DEMO_USER_ID = 'demo-user';
+  // Setup Replit Authentication
+  await setupAuth(app);
 
-  // Health check
+  // Health check (public route)
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
   });
 
+  // Get authenticated user info
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error('Error fetching user:', error);
+      res.status(500).json({ message: 'Failed to fetch user' });
+    }
+  });
+
   // Upload and process CSV bank statements
-  app.post('/api/upload-csv', upload.single('file'), async (req, res) => {
+  app.post('/api/upload-csv', isAuthenticated, upload.single('file'), async (req: any, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: 'No file uploaded' });
       }
 
+      const userId = req.user.claims.sub;
+      
+      // Check if user has valid consent before allowing upload
+      const hasValidConsent = await storage.hasValidConsent(userId);
+      if (!hasValidConsent) {
+        return res.status(403).json({ 
+          error: 'Data consent required',
+          code: 'CONSENT_REQUIRED',
+          message: 'You must accept the data use policy before uploading financial statements.',
+          requiredVersion: CURRENT_CONSENT_VERSION
+        });
+      }
       const csvContent = req.file.buffer.toString('utf8');
-      const result = processCSV(csvContent, DEMO_USER_ID);
+      const result = processCSV(csvContent, userId);
 
       if (result.transactions.length === 0) {
         return res.status(400).json({ 
@@ -56,7 +81,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Save analysis
       await storage.createFinancialAnalysis({
-        userId: DEMO_USER_ID,
+        userId,
         analysisType: 'spending_pattern',
         data: analysis
       });
@@ -78,9 +103,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get financial analysis data for charts
-  app.get('/api/analysis', async (req, res) => {
+  app.get('/api/analysis', isAuthenticated, async (req: any, res) => {
     try {
-      const transactions = await storage.getTransactionsByUserId(DEMO_USER_ID);
+      const userId = req.user.claims.sub;
+      const transactions = await storage.getTransactionsByUserId(userId);
       
       if (transactions.length === 0) {
         return res.json({
@@ -111,9 +137,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get budget recommendations
-  app.get('/api/budget-recommendations', async (req, res) => {
+  app.get('/api/budget-recommendations', isAuthenticated, async (req: any, res) => {
     try {
-      const transactions = await storage.getTransactionsByUserId(DEMO_USER_ID);
+      const userId = req.user.claims.sub;
+      const transactions = await storage.getTransactionsByUserId(userId);
       
       if (transactions.length === 0) {
         return res.json({
@@ -134,7 +161,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chat endpoint
-  app.post('/api/chat', async (req, res) => {
+  app.post('/api/chat', isAuthenticated, async (req: any, res) => {
     try {
       const { message } = req.body;
       
@@ -142,8 +169,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Message is required' });
       }
 
+      const userId = req.user.claims.sub;
       // Get user's financial context
-      const transactions = await storage.getTransactionsByUserId(DEMO_USER_ID);
+      const transactions = await storage.getTransactionsByUserId(userId);
       let analysisContext;
       
       if (transactions.length > 0) {
@@ -160,7 +188,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ];
 
       // Get or create conversation
-      let conversation = await storage.getLatestConversation(DEMO_USER_ID);
+      let conversation = await storage.getLatestConversation(userId);
       
       if (conversation) {
         // Update existing conversation
@@ -170,7 +198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         // Create new conversation
         conversation = await storage.createConversation({
-          userId: DEMO_USER_ID,
+          userId,
           messages: conversationMessages
         });
       }
@@ -189,9 +217,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get conversation history
-  app.get('/api/conversations', async (req, res) => {
+  app.get('/api/conversations', isAuthenticated, async (req: any, res) => {
     try {
-      const conversations = await storage.getConversationsByUserId(DEMO_USER_ID);
+      const userId = req.user.claims.sub;
+      const conversations = await storage.getConversationsByUserId(userId);
       res.json(conversations);
     } catch (error) {
       console.error('Get conversations error:', error);
@@ -200,19 +229,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get transactions
-  app.get('/api/transactions', async (req, res) => {
+  app.get('/api/transactions', isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const { startDate, endDate, limit = '100' } = req.query;
       
       let transactions;
       if (startDate && endDate) {
         transactions = await storage.getTransactionsByUserIdAndDateRange(
-          DEMO_USER_ID,
+          userId,
           new Date(startDate as string),
           new Date(endDate as string)
         );
       } else {
-        transactions = await storage.getTransactionsByUserId(DEMO_USER_ID);
+        transactions = await storage.getTransactionsByUserId(userId);
       }
 
       // Limit results
@@ -225,6 +255,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Get transactions error:', error);
       res.status(500).json({ error: 'Failed to fetch transactions' });
+    }
+  });
+
+  // Consent management endpoints
+  
+  // Check user's consent status
+  app.get('/api/consent/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const hasValidConsent = await storage.hasValidConsent(userId);
+      const user = await storage.getUser(userId);
+      
+      res.json({
+        hasValidConsent,
+        currentVersion: CURRENT_CONSENT_VERSION,
+        userConsentVersion: user?.consentVersion,
+        consentTimestamp: user?.consentTimestamp
+      });
+    } catch (error) {
+      console.error('Consent status error:', error);
+      res.status(500).json({ error: 'Failed to check consent status' });
+    }
+  });
+  
+  // Accept consent
+  app.post('/api/consent/accept', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
+      const userAgent = req.get('User-Agent') || 'unknown';
+      
+      // Update user consent
+      const updatedUser = await storage.updateUserConsent(userId, CURRENT_CONSENT_VERSION);
+      
+      // Create audit log entry
+      await storage.createConsentAuditLog({
+        userId,
+        action: 'accepted',
+        consentVersion: CURRENT_CONSENT_VERSION,
+        ipAddress,
+        userAgent
+      });
+      
+      res.json({
+        success: true,
+        consentVersion: CURRENT_CONSENT_VERSION,
+        timestamp: updatedUser?.consentTimestamp
+      });
+    } catch (error) {
+      console.error('Accept consent error:', error);
+      res.status(500).json({ error: 'Failed to save consent' });
+    }
+  });
+  
+  // Decline consent (for audit purposes)
+  app.post('/api/consent/decline', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
+      const userAgent = req.get('User-Agent') || 'unknown';
+      
+      // Create audit log entry for decline
+      await storage.createConsentAuditLog({
+        userId,
+        action: 'declined',
+        consentVersion: CURRENT_CONSENT_VERSION,
+        ipAddress,
+        userAgent
+      });
+      
+      res.json({
+        success: true,
+        message: 'Consent decline recorded'
+      });
+    } catch (error) {
+      console.error('Decline consent error:', error);
+      res.status(500).json({ error: 'Failed to record consent decline' });
     }
   });
 

@@ -18,6 +18,20 @@ export interface ChatResponse {
   conversationId: string;
 }
 
+export interface ConsentStatus {
+  hasValidConsent: boolean;
+  currentVersion: string;
+  userConsentVersion?: string;
+  consentTimestamp?: Date;
+}
+
+export interface ConsentResponse {
+  success: boolean;
+  consentVersion: string;
+  timestamp?: Date;
+  message?: string;
+}
+
 export interface FinancialAnalysis {
   totalIncome: number;
   totalExpenses: number;
@@ -114,6 +128,49 @@ export const api = {
     
     if (!response.ok) {
       throw new Error('Failed to fetch transactions');
+    }
+
+    return response.json();
+  },
+
+  // Consent management
+  getConsentStatus: async (): Promise<ConsentStatus> => {
+    const response = await fetch('/api/consent/status');
+    
+    if (!response.ok) {
+      throw new Error('Failed to fetch consent status');
+    }
+
+    return response.json();
+  },
+
+  acceptConsent: async (): Promise<ConsentResponse> => {
+    const response = await fetch('/api/consent/accept', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to accept consent');
+    }
+
+    return response.json();
+  },
+
+  declineConsent: async (): Promise<ConsentResponse> => {
+    const response = await fetch('/api/consent/decline', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to decline consent');
     }
 
     return response.json();
