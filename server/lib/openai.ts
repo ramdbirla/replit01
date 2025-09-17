@@ -2,7 +2,28 @@ import OpenAI from "openai";
 import type { Transaction } from "@shared/schema";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+// Cache OpenAI client to allow for dynamic API key updates
+let cachedKey: string | undefined;
+let cachedClient: OpenAI | null = null;
+
+function getOpenAI(): OpenAI {
+  const key = process.env.OPENAI_API_KEY?.trim();
+  if (!key) {
+    throw new Error("OPENAI_API_KEY environment variable is not set");
+  }
+  
+  // Return cached client if key hasn't changed
+  if (cachedClient && key === cachedKey) {
+    return cachedClient;
+  }
+  
+  // Create new client with updated key
+  cachedKey = key;
+  cachedClient = new OpenAI({ apiKey: key });
+  console.log(`OpenAI client initialized with key: ${key.substring(0, 4)}****`);
+  return cachedClient;
+}
 
 export interface SpendingAnalysis {
   totalIncome: number;
@@ -104,7 +125,7 @@ Respond in JSON format with these keys:
 - insights: Array of educational observations with specific data references
 - recommendations: Array of general financial education topics and principles`;
 
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: "gpt-5",
       messages: [
         {
@@ -186,7 +207,7 @@ Respond in JSON format with these keys:
 - investmentSuggestions: Array of investment education topics
 - emergencyFundPlan: Educational emergency fund building approach`;
 
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: "gpt-5",
       messages: [
         {
@@ -263,7 +284,7 @@ INSTRUCTIONS FOR EDUCATIONAL RESPONSE:
 
 Provide an educational response that addresses their question while referencing their specific financial data tables.`;
 
-    const response = await openai.chat.completions.create({
+    const response = await getOpenAI().chat.completions.create({
       model: "gpt-5",
       messages: [
         {
