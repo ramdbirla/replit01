@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { Upload, FileText, X, CheckCircle, AlertCircle } from "lucide-react";
+import { Upload, FileText, X, CheckCircle, AlertCircle, Download } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -60,6 +60,32 @@ export default function FileUpload({ onFileUpload, onUploadComplete, onUploadErr
     setFiles(prev => prev.filter((_, i) => i !== index));
   }, []);
 
+  const downloadSampleCSV = () => {
+    const csvContent = `Date,Description,Amount,Balance,Type
+2024-01-01,Opening Balance,0.00,5000.00,Credit
+2024-01-02,Salary Deposit,4500.00,9500.00,Credit
+2024-01-03,Grocery Store Purchase,-125.50,9374.50,Debit
+2024-01-05,Online Transfer to Savings,-1000.00,8374.50,Debit
+2024-01-08,Restaurant - Downtown,-45.75,8328.75,Debit
+2024-01-10,ATM Withdrawal,-100.00,8228.75,Debit
+2024-01-12,Utility Bill - Electric,-89.25,8139.50,Debit
+2024-01-15,Freelance Payment,750.00,8889.50,Credit
+2024-01-18,Gas Station,-52.30,8837.20,Debit
+2024-01-20,Coffee Shop,-8.95,8828.25,Debit
+2024-01-22,Online Shopping,-299.99,8528.26,Debit
+2024-01-25,Rent Payment,-1200.00,7328.26,Debit
+2024-01-28,Pharmacy,-25.80,7302.46,Debit
+2024-01-30,Direct Deposit Bonus,500.00,7802.46,Credit`;
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sample_bank_statement.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleUpload = async () => {
     if (files.length === 0) return;
     
@@ -106,9 +132,29 @@ export default function FileUpload({ onFileUpload, onUploadComplete, onUploadErr
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      {/* Sample Files Section */}
+      <Card className="p-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h4 className="text-sm font-medium">Need a sample format?</h4>
+            <p className="text-xs text-muted-foreground">Download sample CSV to see expected format</p>
+          </div>
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={downloadSampleCSV}
+            data-testid="button-download-sample"
+          >
+            <Download className="w-3 h-3 mr-1" />
+            Sample CSV
+          </Button>
+        </div>
+      </Card>
+
+      {/* Upload Area */}
       <Card
-        className={`p-8 border-2 border-dashed transition-colors ${
+        className={`p-4 border-2 border-dashed transition-colors ${
           disabled ? "opacity-50 cursor-not-allowed" : "hover-elevate"
         } ${
           dragActive && !disabled ? "border-primary bg-primary/5" : "border-muted"
@@ -118,22 +164,22 @@ export default function FileUpload({ onFileUpload, onUploadComplete, onUploadErr
         onDragOver={!disabled ? handleDrag : undefined}
         onDrop={!disabled ? handleDrop : undefined}
       >
-        <div className="text-center space-y-4">
+        <div className="text-center space-y-3">
           <img 
             src={fileUploadImg} 
             alt="Upload files"
-            className="w-24 h-24 mx-auto opacity-60"
+            className="w-12 h-12 mx-auto opacity-60"
           />
           <div>
-            <h3 className="text-lg font-medium">Upload Bank Statements</h3>
-            <p className="text-muted-foreground text-sm">
+            <h3 className="text-base font-medium">Upload Bank Statements</h3>
+            <p className="text-muted-foreground text-xs">
               Drag and drop your files here, or click to select
             </p>
           </div>
-          <div className="flex flex-wrap justify-center gap-2">
-            <Badge variant="secondary">PDF</Badge>
-            <Badge variant="secondary">CSV</Badge>
-            <Badge variant="secondary">Excel</Badge>
+          <div className="flex flex-wrap justify-center gap-1">
+            <Badge variant="secondary" className="text-xs">CSV</Badge>
+            <Badge variant="secondary" className="text-xs">PDF</Badge>
+            <Badge variant="secondary" className="text-xs">Excel</Badge>
           </div>
           <input
             type="file"
@@ -148,12 +194,13 @@ export default function FileUpload({ onFileUpload, onUploadComplete, onUploadErr
           <label htmlFor="file-upload">
             <Button 
               variant="outline" 
+              size="sm"
               className="cursor-pointer" 
               disabled={disabled}
               asChild
             >
               <span data-testid="button-select-files">
-                <Upload className="w-4 h-4 mr-2" />
+                <Upload className="w-3 h-3 mr-1" />
                 {disabled ? "Consent Required" : "Select Files"}
               </span>
             </Button>
@@ -202,9 +249,8 @@ export default function FileUpload({ onFileUpload, onUploadComplete, onUploadErr
         </Card>
       )}
 
-      <div className="text-center text-sm text-muted-foreground space-y-1">
-        <p>🔒 Your files are encrypted and processed securely</p>
-        <p>We never store your banking information permanently</p>
+      <div className="text-center text-xs text-muted-foreground">
+        <p>🔒 Encrypted & secure processing • No permanent storage</p>
       </div>
     </div>
   );

@@ -1,0 +1,15 @@
+Date,Description,Amount,Balance,Type
+2024-01-01,Opening Balance,0.00,5000.00,Credit
+2024-01-02,Salary Deposit,4500.00,9500.00,Credit
+2024-01-03,Grocery Store Purchase,-125.50,9374.50,Debit
+2024-01-05,Online Transfer to Savings,-1000.00,8374.50,Debit
+2024-01-08,Restaurant - Downtown,-45.75,8328.75,Debit
+2024-01-10,ATM Withdrawal,-100.00,8228.75,Debit
+2024-01-12,Utility Bill - Electric,-89.25,8139.50,Debit
+2024-01-15,Freelance Payment,750.00,8889.50,Credit
+2024-01-18,Gas Station,-52.30,8837.20,Debit
+2024-01-20,Coffee Shop,-8.95,8828.25,Debit
+2024-01-22,Online Shopping,-299.99,8528.26,Debit
+2024-01-25,Rent Payment,-1200.00,7328.26,Debit
+2024-01-28,Pharmacy,-25.80,7302.46,Debit
+2024-01-30,Direct Deposit Bonus,500.00,7802.46,Credit
