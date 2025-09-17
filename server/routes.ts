@@ -5,7 +5,7 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { processCSV } from "./lib/csvProcessor";
 import { analyzeSpendingPatterns, generateBudgetRecommendations, generateChatResponse } from "./lib/openai";
-import { insertTransactionSchema, insertConversationSchema, insertConsentAuditSchema, type Message, CURRENT_CONSENT_VERSION, transactions } from "@shared/schema";
+import { insertTransactionSchema, insertConversationSchema, insertConsentAuditSchema, type Message, CURRENT_CONSENT_VERSION, transactions as transactionsTable } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
@@ -66,7 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       for (const transaction of result.transactions) {
         try {
-          const [savedTransaction] = await db.insert(transactions).values({
+          const [savedTransaction] = await db.insert(transactionsTable).values({
             userId: testUserId,
             date: transaction.date,
             description: transaction.description,
@@ -117,14 +117,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Getting transactions for test user:', testUserId);
       
       // Get user's financial transactions directly from database
-      const transactions = await db.select().from(transactions).where(eq(transactions.userId, testUserId));
-      console.log('Found transactions:', transactions.length);
+      const userTransactions = await db.select().from(transactionsTable).where(eq(transactionsTable.userId, testUserId));
+      console.log('Found transactions:', userTransactions.length);
       
       let analysisContext;
       
-      if (transactions.length > 0) {
+      if (userTransactions.length > 0) {
         console.log('Analyzing spending patterns...');
-        analysisContext = await analyzeSpendingPatterns(transactions);
+        analysisContext = await analyzeSpendingPatterns(userTransactions);
         console.log('Analysis completed:', {
           totalIncome: analysisContext.totalIncome,
           totalExpenses: analysisContext.totalExpenses,
@@ -135,24 +135,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Generate monthly trends for complete chart data
       let enhancedAnalysis = analysisContext;
-      if (analysisContext && transactions.length > 0) {
-        const monthlyTrends = generateMonthlyTrends(transactions);
+      if (analysisContext && userTransactions.length > 0) {
+        const monthlyTrends = generateMonthlyTrends(userTransactions);
         enhancedAnalysis = {
           ...analysisContext,
           monthlyTrends,
-          transactionCount: transactions.length
+          transactionCount: userTransactions.length
         };
       }
 
       // Generate AI response with financial context
       console.log('Generating AI response...');
-      const aiResponse = await generateChatResponse(message, transactions, analysisContext);
+      const aiResponse = await generateChatResponse(message, userTransactions, analysisContext);
       console.log('AI response length:', aiResponse.length);
 
       res.json({
         response: aiResponse,
-        hasTransactionData: transactions.length > 0,
-        transactionCount: transactions.length,
+        hasTransactionData: userTransactions.length > 0,
+        transactionCount: userTransactions.length,
         analysis: enhancedAnalysis || null,
         testMode: true
       });
