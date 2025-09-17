@@ -60,14 +60,14 @@ function findColumnIndex(normalizedHeaders: string[], possibleNames: string[]): 
   return -1;
 }
 
-function parseAmount(value: string): { amount: number; type: 'income' | 'expense' } {
-  if (!value) return { amount: 0, type: 'expense' };
+function parseAmount(value: string): { amount: number; type: 'income' | 'expense'; isValid: boolean } {
+  if (!value || value.trim() === '') return { amount: 0, type: 'expense', isValid: false };
   
   // Clean the value
   const cleanValue = value.replace(/[$,\s]/g, '').replace(/[()]/g, '');
   const numericValue = parseFloat(cleanValue);
   
-  if (isNaN(numericValue)) return { amount: 0, type: 'expense' };
+  if (isNaN(numericValue)) return { amount: 0, type: 'expense', isValid: false };
   
   // Determine if it's income or expense
   // Negative values or values in parentheses are typically expenses
@@ -75,7 +75,8 @@ function parseAmount(value: string): { amount: number; type: 'income' | 'expense
   
   return {
     amount: Math.abs(numericValue),
-    type: isNegative ? 'expense' : 'income'
+    type: isNegative ? 'expense' : 'income',
+    isValid: true
   };
 }
 
@@ -195,15 +196,19 @@ export function processCSV(csvContent: string, userId: string): ProcessCSVResult
         }
         
         // Parse amount and determine type
-        const { amount, type } = parseAmount(amountStr);
-        if (amount === 0) {
+        const { amount, type, isValid } = parseAmount(amountStr);
+        if (!isValid) {
           result.errors.push(`Row ${i + 1}: Invalid amount: ${amountStr}`);
           result.summary.errorCount++;
           continue;
         }
         
         // Parse balance if available
-        const balance = balanceStr ? parseAmount(balanceStr).amount : null;
+        let balance = null;
+        if (balanceStr) {
+          const balanceResult = parseAmount(balanceStr);
+          balance = balanceResult.isValid ? balanceResult.amount : null;
+        }
         
         // Categorize transaction
         const category = categorizeTransaction(description);
