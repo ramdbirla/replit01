@@ -2,9 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import { storage } from "./storage";
+import { db } from "./db";
 import { processCSV } from "./lib/csvProcessor";
 import { analyzeSpendingPatterns, generateBudgetRecommendations, generateChatResponse } from "./lib/openai";
-import { insertTransactionSchema, insertConversationSchema, insertConsentAuditSchema, type Message, CURRENT_CONSENT_VERSION } from "@shared/schema";
+import { insertTransactionSchema, insertConversationSchema, insertConsentAuditSchema, type Message, CURRENT_CONSENT_VERSION, transactions } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
 
@@ -30,6 +31,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Health check (public route)
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  // SIMPLIFIED TEST ROUTE: CSV processing only (no user/consent validation)
+  app.post('/api/test-upload-csv', upload.single('file'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+
+      const testUserId = 'test-user-demo';
+      const csvContent = req.file.buffer.toString('utf8');
+      
+      console.log('=== CSV UPLOAD TEST ===');
+      console.log('Processing CSV for test user:', testUserId);
+      console.log('CSV content preview:', csvContent.substring(0, 200));
+      
+      // Process CSV
+      const result = processCSV(csvContent, testUserId);
+      console.log('CSV processing result:', result.summary);
+
+      if (result.transactions.length === 0) {
+        return res.status(400).json({ 
+          error: 'No valid transactions found',
+          details: result.errors,
+          csvPreview: csvContent.substring(0, 500)
+        });
+      }
+
+      // Direct transaction insertion (bypassing storage interface for testing)
+      console.log('Saving transactions directly to database...');
+      const savedTransactions = [];
+      
+      for (const transaction of result.transactions) {
+        try {
+          const [savedTransaction] = await db.insert(transactions).values({
+            userId: testUserId,
+            date: transaction.date,
+            description: transaction.description,
+            amount: transaction.amount,
+            category: transaction.category,
+            type: transaction.type,
+            balance: transaction.balance
+          }).returning();
+          savedTransactions.push(savedTransaction);
+        } catch (dbError) {
+          console.error('Transaction save error:', dbError);
+          // Continue with other transactions
+        }
+      }
+      
+      console.log('Saved transactions count:', savedTransactions.length);
+
+      // Simple response without AI analysis for testing
+      res.json({
+        success: true,
+        summary: result.summary,
+        errors: result.errors,
+        transactionCount: savedTransactions.length,
+        transactions: savedTransactions.slice(0, 5), // First 5 for verification
+        message: 'CSV processing test completed!'
+      });
+    } catch (error) {
+      console.error('CSV test error:', error);
+      res.status(500).json({ 
+        error: 'Failed to process CSV file',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
   });
 
   // Get authenticated user info

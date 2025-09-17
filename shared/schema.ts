@@ -18,13 +18,13 @@ export const sessions = pgTable(
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
-  consentVersion: text("consent_version"),
-  consentTimestamp: timestamp("consent_timestamp"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
+  firstName: varchar("firstName"), // Match database column names
+  lastName: varchar("lastName"),
+  profileImageUrl: varchar("profileImageUrl"),
+  consentVersion: text("consentVersion"),
+  consentTimestamp: timestamp("consentTimestamp"),
+  createdAt: timestamp("createdAt").defaultNow(),
+  updatedAt: timestamp("updatedAt").defaultNow(),
 });
 
 export const transactions = pgTable("transactions", {
