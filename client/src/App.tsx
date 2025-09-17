@@ -70,13 +70,16 @@ function AuthenticatedApp() {
       <div className="flex h-screen w-full">
         <AppSidebar />
         <div className="flex flex-col flex-1">
-          <header className="flex items-center justify-between p-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+          <header className="banking-header flex items-center justify-between p-4">
             <SidebarTrigger data-testid="button-sidebar-toggle" />
             <div className="flex items-center gap-2">
               {(user as any)?.email && (
-                <span className="text-sm text-muted-foreground" data-testid="text-user-email">
-                  {(user as any).email}
-                </span>
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-card/50 rounded-lg border border-card-border">
+                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                  <span className="text-sm font-medium text-foreground" data-testid="text-user-email">
+                    {(user as any).email}
+                  </span>
+                </div>
               )}
               <Button
                 variant="ghost"
@@ -89,7 +92,7 @@ function AuthenticatedApp() {
               <ThemeToggle />
             </div>
           </header>
-          <main className="flex-1 overflow-auto p-6">
+          <main className="flex-1 overflow-auto p-6 bg-background">
             <Router />
           </main>
         </div>

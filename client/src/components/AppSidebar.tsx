@@ -58,15 +58,15 @@ export function AppSidebar() {
   const [location] = useLocation();
 
   return (
-    <Sidebar>
-      <SidebarHeader className="p-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <BarChart3 className="w-4 h-4 text-primary-foreground" />
+    <Sidebar className="banking-sidebar">
+      <SidebarHeader className="p-6 border-b border-sidebar-border">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 fintech-gradient rounded-xl flex items-center justify-center shadow-md">
+            <BarChart3 className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h2 className="text-lg font-bold">FinanceAI</h2>
-            <p className="text-xs text-muted-foreground">Personal Advisor</p>
+            <h2 className="text-xl font-bold text-sidebar-foreground">FinanceAI</h2>
+            <p className="text-sm text-muted-foreground font-medium">Wealth Management</p>
           </div>
         </div>
       </SidebarHeader>
@@ -117,10 +117,13 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4">
-        <div className="text-xs text-muted-foreground">
-          <p>🔒 Bank-level security</p>
-          <p>Your data stays private</p>
+      <SidebarFooter className="p-6 border-t border-sidebar-border">
+        <div className="fintech-card p-4 text-center">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span className="text-sm font-semibold text-success">Secure Connection</span>
+          </div>
+          <p className="text-xs text-muted-foreground">256-bit encryption • FDIC insured</p>
         </div>
       </SidebarFooter>
     </Sidebar>

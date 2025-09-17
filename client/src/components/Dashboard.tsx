@@ -31,129 +31,120 @@ export default function Dashboard({ }: DashboardProps) {
 
   return (
     <div className="space-y-6">
-      {/* Hero Section */}
-      <Card className="relative overflow-hidden">
-        <div 
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: `url(${heroImage})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
-        <CardHeader className="relative z-10 pb-2">
-          <CardTitle className="text-2xl">Financial Overview</CardTitle>
-          <p className="text-muted-foreground">
-            Your personalized financial insights powered by AI
-          </p>
-        </CardHeader>
-        <CardContent className="relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="text-center">
-              <p className="text-2xl font-bold text-primary" data-testid="text-total-balance">
-                ${mockData.totalBalance.toLocaleString()}
-              </p>
-              <p className="text-sm text-muted-foreground">Total Balance</p>
-            </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-chart-2">
-                +${netIncome.toLocaleString()}
-              </p>
-              <p className="text-sm text-muted-foreground">Net Monthly Income</p>
-            </div>
-            <div className="text-center">
-              <Badge variant={mockData.creditCardDebt > 1000 ? "destructive" : "secondary"}>
-                ${mockData.creditCardDebt.toLocaleString()} Debt
-              </Badge>
-              <p className="text-sm text-muted-foreground mt-1">Credit Card Balance</p>
-            </div>
+      {/* Professional Banking Hero Section */}
+      <div className="fintech-balance-card text-white">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-xl font-semibold opacity-90">Account Balance</h2>
+            <p className="text-sm opacity-75">As of today, {new Date().toLocaleDateString()}</p>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="hover-elevate">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Monthly Income</p>
-                <p className="text-2xl font-bold" data-testid="text-monthly-income">
-                  ${mockData.monthlyIncome.toLocaleString()}
-                </p>
-              </div>
-              <DollarSign className="w-8 h-8 text-chart-2" />
-            </div>
-            <div className="flex items-center mt-2">
-              <TrendingUp className="w-4 h-4 text-chart-2 mr-1" />
-              <span className="text-sm text-chart-2">+2.5% from last month</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover-elevate">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Monthly Expenses</p>
-                <p className="text-2xl font-bold" data-testid="text-monthly-expenses">
-                  ${mockData.monthlyExpenses.toLocaleString()}
-                </p>
-              </div>
-              <CreditCard className="w-8 h-8 text-chart-3" />
-            </div>
-            <div className="flex items-center mt-2">
-              <TrendingDown className="w-4 h-4 text-chart-2 mr-1" />
-              <span className="text-sm text-chart-2">-1.2% from last month</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover-elevate">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Savings</p>
-                <p className="text-2xl font-bold" data-testid="text-savings">
-                  ${mockData.savings.toLocaleString()}
-                </p>
-              </div>
-              <PiggyBank className="w-8 h-8 text-primary" />
-            </div>
-            <div className="flex items-center mt-2">
-              <TrendingUp className="w-4 h-4 text-chart-2 mr-1" />
-              <span className="text-sm text-chart-2">Goal: $1,500</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover-elevate">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Emergency Fund</p>
-                <p className="text-2xl font-bold" data-testid="text-emergency-fund">
-                  ${mockData.emergencyFund.toLocaleString()}
-                </p>
-              </div>
-              <Target className="w-8 h-8 text-chart-1" />
-            </div>
-            <div className="flex items-center mt-2">
-              <span className="text-sm text-muted-foreground">3 months covered</span>
-            </div>
-          </CardContent>
-        </Card>
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 bg-white rounded-full opacity-75"></div>
+            <span className="text-sm opacity-90">Live</span>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <p className="fintech-metric-xl text-white" data-testid="text-total-balance">
+              ${mockData.totalBalance.toLocaleString()}
+            </p>
+            <p className="text-sm opacity-75 font-medium">Total Portfolio Value</p>
+          </div>
+          <div>
+            <p className="fintech-metric-large text-white status-positive">
+              +${netIncome.toLocaleString()}
+            </p>
+            <p className="text-sm opacity-75 font-medium">Monthly Net Income</p>
+          </div>
+          <div>
+            <p className="fintech-metric text-white status-negative">
+              ${mockData.creditCardDebt.toLocaleString()}
+            </p>
+            <p className="text-sm opacity-75 font-medium">Outstanding Debt</p>
+          </div>
+        </div>
       </div>
 
-      {/* Expense Breakdown */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Expense Breakdown</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Your spending categories for this month
+      {/* Professional Financial Metrics */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="fintech-card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-2 bg-success/10 rounded-lg">
+              <DollarSign className="w-5 h-5 text-success" />
+            </div>
+            <TrendingUp className="w-5 h-5 text-success" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-1">Monthly Income</p>
+            <p className="fintech-metric-large text-success" data-testid="text-monthly-income">
+              ${mockData.monthlyIncome.toLocaleString()}
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">+2.5% vs last month</p>
+          </div>
+        </div>
+
+        <div className="fintech-card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-2 bg-warning/10 rounded-lg">
+              <CreditCard className="w-5 h-5 text-warning" />
+            </div>
+            <TrendingDown className="w-5 h-5 text-success" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-1">Monthly Expenses</p>
+            <p className="fintech-metric-large text-foreground" data-testid="text-monthly-expenses">
+              ${mockData.monthlyExpenses.toLocaleString()}
+            </p>
+            <p className="text-xs text-success mt-2">-1.2% vs last month</p>
+          </div>
+        </div>
+
+        <div className="fintech-card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <PiggyBank className="w-5 h-5 text-primary" />
+            </div>
+            <TrendingUp className="w-5 h-5 text-primary" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-1">Monthly Savings</p>
+            <p className="fintech-metric-large text-primary" data-testid="text-savings">
+              ${mockData.savings.toLocaleString()}
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">Goal: $1,500/month</p>
+          </div>
+        </div>
+
+        <div className="fintech-card p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-2 bg-accent/10 rounded-lg">
+              <Target className="w-5 h-5 text-accent" />
+            </div>
+            <div className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-success rounded-full"></div>
+              <span className="text-xs text-success font-medium">ON TRACK</span>
+            </div>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-muted-foreground mb-1">Emergency Fund</p>
+            <p className="fintech-metric-large text-accent" data-testid="text-emergency-fund">
+              ${mockData.emergencyFund.toLocaleString()}
+            </p>
+            <p className="text-xs text-success mt-2">3 months expenses covered</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Professional Expense Analysis */}
+      <div className="fintech-card">
+        <div className="p-6 border-b border-card-border">
+          <h3 className="text-xl font-bold text-foreground">Spending Analysis</h3>
+          <p className="text-sm text-muted-foreground font-medium">
+            Category breakdown for current month
           </p>
-        </CardHeader>
-        <CardContent>
+        </div>
+        <div className="p-6">
           <div className="space-y-4">
             {mockData.expenseCategories.map((category, index) => (
               <div key={category.name} className="space-y-2">
@@ -177,18 +168,18 @@ export default function Dashboard({ }: DashboardProps) {
               </div>
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {/* AI Recommendations */}
-      <Card>
-        <CardHeader>
-          <CardTitle>AI Recommendations</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Personalized advice based on your financial data
+      {/* Professional AI Recommendations */}
+      <div className="fintech-card">
+        <div className="p-6 border-b border-card-border">
+          <h3 className="text-xl font-bold text-foreground">AI Investment Advisor</h3>
+          <p className="text-sm text-muted-foreground font-medium">
+            Personalized recommendations based on your financial profile
           </p>
-        </CardHeader>
-        <CardContent className="space-y-4">
+        </div>
+        <div className="p-6 space-y-4">
           <div className="p-4 bg-chart-2/10 rounded-lg border border-chart-2/20">
             <h4 className="font-medium text-chart-2 mb-2">Budget Optimization</h4>
             <p className="text-sm text-muted-foreground">
@@ -210,8 +201,8 @@ export default function Dashboard({ }: DashboardProps) {
               $847 in interest over 2 years.
             </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

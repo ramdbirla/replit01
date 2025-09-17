@@ -1,103 +1,110 @@
-# Design Guidelines: AI Financial Advisor Chatbot
+# Design Guidelines: AI Financial Advisor - Professional Fintech Theme
 
 ## Design Approach
-**Selected Approach:** Hybrid - Combining productivity-focused design system principles with financial services reference patterns
-**Justification:** This is a utility-focused application requiring trust, clarity, and efficiency, but also needs the polished aesthetic expected in fintech applications
-**References:** Mint, Personal Capital, Robinhood for financial UI patterns; Linear, Notion for clean productivity interfaces
+**Selected Approach:** Reference-Based (Financial Services Leadership)
+**Primary References:** Chase Mobile, Goldman Sachs Marcus, Stripe Dashboard, Modern Treasury
+**Justification:** Banking-grade applications require established trust patterns, sophisticated visual hierarchy, and proven fintech UI conventions that users recognize from premium financial institutions.
 
 ## Core Design Elements
 
 ### A. Color Palette
-**Primary Colors:**
-- Light mode: 220 85% 25% (deep blue - trust and stability)  
-- Dark mode: 220 70% 85% (light blue for contrast)
+**Primary Brand Colors:**
+- Light mode: 214 84% 20% (deep financial blue)
+- Dark mode: 214 40% 88% (light blue for contrast)
 
-**Secondary/Background:**
-- Light mode: 220 15% 97% (near white with blue undertone)
-- Dark mode: 220 25% 8% (dark blue-gray)
+**Secondary Financial Colors:**
+- Accent green: 152 68% 35% (growth, positive returns)
+- Professional gray: 220 8% 46% (neutral data)
+- Background light: 214 32% 97% (subtle blue undertone)
+- Background dark: 220 20% 11% (deep charcoal blue)
 
-**Accent Colors:**
-- Success/Positive: 142 70% 45% (green for savings, gains)
-- Warning/Caution: 25 85% 55% (orange for alerts)
-- Error: 0 70% 55% (red for overspending, errors)
+**Status Colors:**
+- Success: 142 65% 42% (portfolio gains)
+- Warning: 35 84% 58% (attention needed)
+- Error: 358 68% 52% (losses, alerts)
+
+**Gradient Treatments:**
+- Hero sections: Subtle vertical gradient from primary to 214 84% 25%
+- Card highlights: Micro-gradients on hover states
+- Chart backgrounds: Minimal gradients for depth
 
 ### B. Typography
-**Primary Font:** Inter (via Google Fonts CDN)
-**Font Hierarchy:**
-- Headlines: 600 weight, 1.5rem-3rem
+**Primary Font:** Inter (Google Fonts CDN)
+**Financial Hierarchy:**
+- Display numbers: 600 weight, tabular-nums for alignment
+- Headlines: 600 weight, 1.75rem-2.5rem
+- Data labels: 500 weight, 0.875rem
 - Body text: 400 weight, 1rem
-- Data/Numbers: 500 weight (emphasis on financial figures)
-- Chat messages: 400 weight, 0.9rem
+- Fine print: 400 weight, 0.75rem
 
 ### C. Layout System
-**Tailwind Spacing Units:** Consistently use 2, 4, 6, 8, 12, 16
-- Micro spacing: p-2, m-2
-- Component spacing: p-4, gap-4, m-6  
-- Section spacing: p-8, mb-12, mt-16
+**Tailwind Units:** 3, 4, 6, 8, 12, 16, 20
+- Card padding: p-6
+- Section margins: mb-12, mt-16
+- Component gaps: gap-4, gap-8
+- Data spacing: space-y-3
 
 ### D. Component Library
 
 **Navigation:**
-- Fixed sidebar with main sections: Dashboard, Chat, Upload, Settings
-- Clean icons from Heroicons (outline style)
-- Active state with subtle background fill
+- Primary sidebar: 280px width with company branding
+- Secondary tabs for dashboard sections
+- Heroicons (solid style for active, outline for inactive)
 
-**Chat Interface:**
-- Full-height chat container with message bubbles
-- User messages: right-aligned with primary color background
-- AI responses: left-aligned with neutral background
-- Typing indicators and timestamp display
-
-**File Upload:**
-- Drag-and-drop zone with dashed border
-- File type icons and progress indicators
-- Security messaging for bank statement uploads
+**Financial Cards:**
+- Elevated shadows (shadow-lg on hover)
+- Rounded corners: rounded-xl
+- Account balances in large, tabular typography
+- Micro-interactions on data refresh
 
 **Data Visualization:**
-- Simple charts using Chart.js or similar
-- Expense breakdowns with category colors
-- Progress bars for budgeting goals
-- Clean table layouts for transaction history
+- Chart.js integration with custom financial color palette
+- Portfolio allocation pie charts
+- Trend lines with gradient fills
+- Interactive tooltips with detailed breakdowns
 
-**Forms & Inputs:**
-- Rounded corners (rounded-lg)
-- Focus states with primary color outline
-- Consistent spacing and clear labels
-- Dark mode compatibility for all form elements
+**Banking Interface Elements:**
+- Transaction rows with merchant icons
+- Account selector dropdowns
+- Security badges and SSL indicators
+- Professional loading states with percentage indicators
 
-### E. Key UI Patterns
+**Trust & Security Elements:**
+- Bank-level encryption badges
+- Two-factor authentication flows
+- Secure document upload with progress tracking
+- Audit trail timestamps
+
+### E. Professional Fintech Patterns
 
 **Dashboard Layout:**
-- Three-column grid: sidebar (240px), main content (flex-1), optional right panel (300px)
-- Card-based metric displays with subtle shadows
-- Consistent spacing between data sections
+- Account overview cards in responsive grid
+- Quick actions toolbar
+- Real-time balance updates
+- Portfolio performance widgets
 
-**Trust Elements:**
-- Security badges and encryption messaging
-- Clear data handling explanations
-- Professional color treatment throughout
-- Consistent branding and typography
+**Data Hierarchy:**
+- Primary metrics: Large tabular numbers
+- Secondary data: Subtle gray text
+- Trend indicators: Color-coded arrows and percentages
 
-**Responsive Behavior:**
-- Mobile: Single column with bottom tab navigation
-- Tablet: Collapsed sidebar, two-column main area
-- Desktop: Full three-column layout
+**Interactive Elements:**
+- Smooth transitions (200ms duration)
+- Hover states with subtle elevation
+- Focus rings matching primary brand color
+- Loading skeletons for data fetching
 
-## Special Considerations
+## Images
+- **Hero Section:** No large hero image - focus on clean data presentation
+- **Icons:** Heroicons for UI elements, custom financial category icons via placeholders
+- **Charts:** Dynamic data visualizations, no static chart images
+- **Security Badges:** Small SVG badges for certifications and security indicators
 
-**Financial Data Display:**
-- Currency always formatted consistently ($1,234.56)
-- Positive/negative values with appropriate color coding
-- Clear hierarchy for different data types (income vs. expenses)
+## Key Differentiators
+- Banking-grade visual sophistication
+- Tabular number formatting throughout
+- Subtle premium gradients and shadows
+- Professional spacing that matches enterprise financial software
+- Trust-building visual cues integrated seamlessly into the interface
 
-**Chat UX:**
-- Smooth scrolling to new messages
-- Clear loading states for AI processing
-- Contextual suggestions for common financial questions
-
-**Security Visual Cues:**
-- Subtle indicators for encrypted data
-- Clear file processing status
-- Professional, trustworthy aesthetic throughout
-
-The design should feel modern and approachable while maintaining the serious, trustworthy aesthetic expected for financial applications.
+The design conveys institutional-level professionalism while maintaining modern usability standards expected in premium fintech applications.
