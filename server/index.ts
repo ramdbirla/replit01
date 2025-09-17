@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { runStartupConnectivityTests } from "./lib/connectivity-test";
 
 const app = express();
 app.use(express.json());
@@ -65,7 +66,12 @@ app.use((req, res, next) => {
     port,
     host: "0.0.0.0",
     reusePort: true,
-  }, () => {
+  }, async () => {
     log(`serving on port ${port}`);
+    
+    // Run connectivity tests after server startup
+    setTimeout(async () => {
+      await runStartupConnectivityTests();
+    }, 1000); // Small delay to ensure server is fully ready
   });
 })();
