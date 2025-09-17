@@ -133,6 +133,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // Generate monthly trends for complete chart data
+      let enhancedAnalysis = analysisContext;
+      if (analysisContext && transactions.length > 0) {
+        const monthlyTrends = generateMonthlyTrends(transactions);
+        enhancedAnalysis = {
+          ...analysisContext,
+          monthlyTrends,
+          transactionCount: transactions.length
+        };
+      }
+
       // Generate AI response with financial context
       console.log('Generating AI response...');
       const aiResponse = await generateChatResponse(message, transactions, analysisContext);
@@ -142,7 +153,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         response: aiResponse,
         hasTransactionData: transactions.length > 0,
         transactionCount: transactions.length,
-        analysis: analysisContext || null,
+        analysis: enhancedAnalysis || null,
         testMode: true
       });
     } catch (error) {

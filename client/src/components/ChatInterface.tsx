@@ -1,17 +1,42 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Bot, User, Loader2 } from "lucide-react";
+import { Send, Bot, User, Loader2, TrendingUp, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
+import Charts from "@/components/Charts";
+
+interface FinancialAnalysis {
+  totalIncome: number;
+  totalExpenses: number;
+  netIncome: number;
+  categories: {
+    [key: string]: {
+      amount: number;
+      percentage: number;
+      transactions: number;
+    };
+  };
+  monthlyTrends?: {
+    month: string;
+    income: number;
+    expenses: number;
+    net: number;
+  }[];
+  insights: string[];
+  recommendations: string[];
+  transactionCount?: number;
+}
 
 interface Message {
   id: string;
   content: string;
   sender: "user" | "bot";
   timestamp: Date;
+  analysis?: FinancialAnalysis;
+  hasCharts?: boolean;
 }
 
 interface ChatInterfaceProps {
@@ -64,7 +89,9 @@ export default function ChatInterface({ onSendMessage }: ChatInterfaceProps) {
         id: Date.now().toString(),
         content: response.response,
         sender: "bot",
-        timestamp: new Date()
+        timestamp: new Date(),
+        analysis: response.analysis || undefined,
+        hasCharts: !!(response.analysis && response.hasTransactionData)
       };
       
       setMessages(prev => [...prev, botMessage]);
@@ -137,7 +164,7 @@ export default function ChatInterface({ onSendMessage }: ChatInterfaceProps) {
               </Avatar>
             )}
             
-            <div className={`max-w-[80%] space-y-1`}>
+            <div className={`${message.sender === "user" ? "max-w-[80%]" : "max-w-full"} space-y-1`}>
               <div
                 className={`p-3 rounded-lg ${
                   message.sender === "user"
@@ -148,6 +175,34 @@ export default function ChatInterface({ onSendMessage }: ChatInterfaceProps) {
               >
                 <p className="text-sm">{message.content}</p>
               </div>
+                
+              {/* Display charts for bot messages with financial analysis */}
+              {message.sender === "bot" && message.hasCharts && message.analysis && (
+                <div className="mt-4 w-full">
+                  <Card className="border-primary/20 bg-gradient-to-br from-background to-primary/5">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center gap-2 text-base">
+                        <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10">
+                          <BarChart3 className="w-4 h-4 text-primary" />
+                        </div>
+                        <span className="bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent font-semibold">
+                          Your Financial Analysis
+                        </span>
+                      </CardTitle>
+                    </CardHeader>
+                    <div className="px-2 pb-4 sm:px-4">
+                      <Charts 
+                        data={{
+                          ...message.analysis,
+                          monthlyTrends: message.analysis.monthlyTrends || []
+                        }} 
+                        loading={false} 
+                      />
+                    </div>
+                  </Card>
+                </div>
+              )}
+              
               <p className="text-xs text-muted-foreground px-3">
                 {formatTime(message.timestamp)}
               </p>

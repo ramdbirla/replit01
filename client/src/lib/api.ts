@@ -15,7 +15,11 @@ export interface UploadResult {
 
 export interface ChatResponse {
   response: string;
-  conversationId: string;
+  conversationId?: string;
+  hasTransactionData?: boolean;
+  transactionCount?: number;
+  analysis?: FinancialAnalysis;
+  testMode?: boolean;
 }
 
 export interface ConsentStatus {
