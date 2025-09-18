@@ -42,12 +42,12 @@ function getOpenAI(): OpenAI {
   cachedEndpoint = endpoint;
   
   if (isAzure) {
-    // Try the standard Azure OpenAI pattern first
-    const baseUrl = `${endpoint}/openai/deployments/gpt-35-turbo/`;
+    // Configure for new Azure OpenAI endpoint
+    const baseUrl = `${endpoint}/openai/deployments/gpt-5-mini/`;
     cachedClient = new OpenAI({
       apiKey: key,
       baseURL: baseUrl,
-      defaultQuery: { 'api-version': '2025-04-01-preview' },
+      defaultQuery: { 'api-version': '2024-12-01-preview' },
       defaultHeaders: {
         'api-key': key,
       },
@@ -164,7 +164,7 @@ Respond in JSON format with these keys:
 - recommendations: Array of general financial education topics and principles`;
 
     const response = await getOpenAI().chat.completions.create({
-      model: isUsingAzure ? "gpt-4" : "gpt-5",
+      model: isUsingAzure ? "gpt-5-mini" : "gpt-5",
       messages: [
         {
           role: "system",
@@ -246,7 +246,7 @@ Respond in JSON format with these keys:
 - emergencyFundPlan: Educational emergency fund building approach`;
 
     const response = await getOpenAI().chat.completions.create({
-      model: isUsingAzure ? "gpt-4" : "gpt-5",
+      model: isUsingAzure ? "gpt-5-mini" : "gpt-5",
       messages: [
         {
           role: "system", 
@@ -327,11 +327,11 @@ Provide an educational response that addresses their question while referencing 
     const azureEndpoint = process.env.AZURE_OPENAI_ENDPOINT?.trim();
     
     if (azureKey && azureEndpoint) {
-      // Use the working Azure endpoint pattern from connectivity test
-      const apiUrl = `${azureEndpoint}/openai/responses?api-version=2025-04-01-preview`;
+      // Use Azure OpenAI chat completions endpoint
+      const apiUrl = `${azureEndpoint}/openai/deployments/gpt-5-mini/chat/completions?api-version=2024-12-01-preview`;
       
       const requestBody = {
-        model: "gpt-4",
+        model: "gpt-5-mini",
         messages: [
           {
             role: "system",
@@ -342,8 +342,7 @@ Provide an educational response that addresses their question while referencing 
             content: prompt
           }
         ],
-        max_tokens: 1000,
-        temperature: 0.7
+        max_completion_tokens: 1000
       };
 
       console.log(`Making direct Azure OpenAI API call to: ${apiUrl}`);
