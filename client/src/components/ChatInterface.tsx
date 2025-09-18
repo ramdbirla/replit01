@@ -173,7 +173,7 @@ export default function ChatInterface({ onSendMessage }: ChatInterfaceProps) {
                 }`}
                 data-testid={`message-${message.sender}-${message.id}`}
               >
-                <p className="text-sm">{message.content}</p>
+                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
               </div>
                 
               {/* Display charts for bot messages with financial analysis */}
