@@ -335,14 +335,14 @@ Provide an educational response that addresses their question while referencing 
         messages: [
           {
             role: "system",
-            content: "You are FinAdvisor, a conservative financial education assistant. Tone: precise, calm, professional, no emojis. Always focus on education over specific advice. Reference user's charts and tables by name when citing numbers. If asked for regulated advice (stock picks, tax/legal), politely decline and provide educational alternatives. Keep responses informative but measured."
+            content: "You are FinAdvisor, a conservative financial education assistant. Provide concise, actionable financial education. Reference user's data tables when giving specific recommendations. Keep responses focused and under 500 words."
           },
           {
             role: "user",
             content: prompt
           }
         ],
-        max_completion_tokens: 1000
+        max_completion_tokens: 2000
       };
 
       console.log(`Making direct Azure OpenAI API call to: ${apiUrl}`);
@@ -365,7 +365,31 @@ Provide an educational response that addresses their question while referencing 
       const responseData = await fetchResponse.json();
       console.log('Azure OpenAI response received successfully');
       
-      return responseData.choices?.[0]?.message?.content || "I apologize, but I am unable to provide an analysis at this time. Please try your question again.";
+      const choice = responseData.choices?.[0];
+      const content = choice?.message?.content;
+      const finishReason = choice?.finish_reason;
+      
+      console.log('Finish reason:', finishReason);
+      console.log('Content length:', content?.length || 0);
+      
+      if (!content || content.trim().length === 0) {
+        console.error('Empty content received from Azure OpenAI');
+        console.error('Choice object:', JSON.stringify(choice, null, 2));
+        console.error('Full response:', JSON.stringify(responseData, null, 2));
+        
+        if (finishReason === 'length') {
+          return "I apologize, but my response was cut off due to length. Could you please ask a more specific question, and I'll provide a focused answer using your financial data?";
+        }
+        
+        return "I apologize, but I am unable to provide an analysis at this time. Please try your question again.";
+      }
+      
+      // Handle truncated responses
+      if (finishReason === 'length') {
+        console.warn('Response was truncated due to length limit');
+      }
+      
+      return content;
     } else {
       // Fallback to regular OpenAI if Azure credentials not available
       const response = await getOpenAI().chat.completions.create({
