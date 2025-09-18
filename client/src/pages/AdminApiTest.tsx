@@ -28,13 +28,17 @@ interface ApiTestResponse {
 export default function AdminApiTest() {
   const { toast } = useToast();
   const [request, setRequest] = useState<ApiTestRequest>({
-    method: "GET",
-    url: "https://api.openai.com/v1/models",
+    method: "POST",
+    url: "https://vibeathon2025.openai.azure.com/openai/deployments/gpt-5-mini/chat/completions?api-version=2024-12-01-preview",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": "Bearer sk-..."
+      "api-key": "[AZURE_OPENAI_API_KEY from environment]"
     },
-    body: ""
+    body: JSON.stringify({
+      model: "gpt-5-mini",
+      messages: [{ role: "user", content: "Test message for financial advisor" }],
+      max_completion_tokens: 100
+    }, null, 2)
   });
   const [response, setResponse] = useState<ApiTestResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -135,12 +139,25 @@ export default function AdminApiTest() {
       },
       azure: {
         method: "GET",
-        url: "https://your-resource.openai.azure.com/openai/deployments?api-version=2024-06-01",
+        url: "https://vibeathon2025.openai.azure.com/openai/models?api-version=2024-12-01-preview",
         headers: {
           "Content-Type": "application/json",
-          "api-key": "your-azure-key-here"
+          "api-key": "[AZURE_OPENAI_API_KEY from environment]"
         },
         body: ""
+      },
+      "azure-chat": {
+        method: "POST",
+        url: "https://vibeathon2025.openai.azure.com/openai/deployments/gpt-5-mini/chat/completions?api-version=2024-12-01-preview",
+        headers: {
+          "Content-Type": "application/json",
+          "api-key": "[AZURE_OPENAI_API_KEY from environment]"
+        },
+        body: JSON.stringify({
+          model: "gpt-5-mini",
+          messages: [{ role: "user", content: "Test message for financial advisor" }],
+          max_completion_tokens: 100
+        }, null, 2)
       },
       "openai-chat": {
         method: "POST",
@@ -167,8 +184,8 @@ export default function AdminApiTest() {
     <div className="container mx-auto p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">API Connectivity Tester</h1>
-          <p className="text-muted-foreground">Test API endpoints and verify connectivity</p>
+          <h1 className="text-3xl font-bold">Azure OpenAI API Tester</h1>
+          <p className="text-muted-foreground">Test Azure OpenAI endpoints with working configuration (api-version: 2024-12-01-preview, model: gpt-5-mini)</p>
         </div>
       </div>
 
@@ -211,7 +228,15 @@ export default function AdminApiTest() {
                   onClick={() => loadPreset("azure")}
                   data-testid="button-preset-azure"
                 >
-                  Azure OpenAI
+                  Azure Models
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => loadPreset("azure-chat")}
+                  data-testid="button-preset-azure-chat"
+                >
+                  Azure Chat (Working)
                 </Button>
                 <Button 
                   variant="outline" 
