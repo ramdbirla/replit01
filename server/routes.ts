@@ -9,6 +9,8 @@ import { insertTransactionSchema, insertConversationSchema, insertConsentAuditSc
 import { eq } from "drizzle-orm";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
+import { URL } from "url";
+import isPrivateIp from "private-ip";
 
 // Configure multer for file uploads
 const upload = multer({
@@ -496,6 +498,187 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Decline consent error:', error);
       res.status(500).json({ error: 'Failed to record consent decline' });
+    }
+  });
+
+  // Input validation schema for admin API testing
+  const adminApiTestSchema = z.object({
+    method: z.enum(['GET', 'POST', 'PUT', 'DELETE', 'PATCH']),
+    url: z.string().url(),
+    headers: z.record(z.string()).optional().default({}),
+    body: z.string().optional()
+  });
+
+  // Allowed domains for admin API testing (security allowlist)
+  const ALLOWED_API_DOMAINS = [
+    'api.openai.com',
+    'openai.azure.com',
+    'azure.openai.com'
+  ];
+
+  // Security function to validate and sanitize URLs
+  function validateAdminApiUrl(urlString: string): { isValid: boolean; error?: string; hostname?: string } {
+    try {
+      const url = new URL(urlString);
+      
+      // Only allow HTTPS
+      if (url.protocol !== 'https:') {
+        return { isValid: false, error: 'Only HTTPS URLs are allowed for security' };
+      }
+      
+      // Check if domain is in allowlist
+      const hostname = url.hostname.toLowerCase();
+      const isAllowed = ALLOWED_API_DOMAINS.some(domain => 
+        hostname === domain || hostname.endsWith('.' + domain)
+      );
+      
+      if (!isAllowed) {
+        return { isValid: false, error: `Domain ${hostname} is not in the allowed list for security reasons` };
+      }
+      
+      // Additional check: prevent private/internal IPs
+      if (isPrivateIp(hostname)) {
+        return { isValid: false, error: 'Private/internal IP addresses are not allowed' };
+      }
+      
+      return { isValid: true, hostname };
+    } catch (error) {
+      return { isValid: false, error: 'Invalid URL format' };
+    }
+  }
+
+  // Admin API connectivity testing endpoint (secured with URL validation)
+  // WARNING: This endpoint is available without authentication in development
+  // In production, add proper authentication middleware
+  app.post('/api/admin/test-api', async (req: any, res) => {
+    try {
+      // Validate request body structure
+      const validationResult = adminApiTestSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({
+          error: 'Invalid request format',
+          status: 400,
+          statusText: 'Bad Request',
+          details: validationResult.error.issues
+        });
+      }
+      
+      const { method, url, headers, body } = validationResult.data;
+      
+      // Validate and sanitize URL
+      const urlValidation = validateAdminApiUrl(url);
+      if (!urlValidation.isValid) {
+        return res.status(403).json({
+          error: urlValidation.error,
+          status: 403,
+          statusText: 'Forbidden'
+        });
+      }
+
+      const startTime = Date.now();
+      let response: Response;
+      let responseBody: string;
+      let responseHeaders: Record<string, string> = {};
+
+      try {
+        // Prepare fetch options
+        const fetchOptions: RequestInit = {
+          method: method.toUpperCase(),
+          headers,
+          signal: AbortSignal.timeout(30000) // 30 second timeout
+        };
+
+        // Add body for non-GET requests
+        if (method.toUpperCase() !== 'GET' && method.toUpperCase() !== 'HEAD' && body) {
+          fetchOptions.body = body;
+        }
+
+        console.log(`=== ADMIN API TEST ===`);
+        console.log(`Testing: ${method.toUpperCase()} ${urlValidation.hostname}`);
+        console.log(`Headers:`, Object.keys(headers).reduce((acc, key) => {
+          // Completely redact sensitive headers for security
+          if (key.toLowerCase().includes('authorization') || key.toLowerCase().includes('key')) {
+            acc[key] = '[REDACTED]';
+          } else {
+            acc[key] = headers[key];
+          }
+          return acc;
+        }, {} as Record<string, string>));
+
+        // Make the API request
+        response = await fetch(url, fetchOptions);
+        
+        // Get response body
+        responseBody = await response.text();
+        
+        // Convert response headers to object
+        response.headers.forEach((value, key) => {
+          responseHeaders[key] = value;
+        });
+
+        const duration = Date.now() - startTime;
+
+        console.log(`Response: ${response.status} ${response.statusText} (${duration}ms)`);
+        console.log(`Response headers:`, Object.keys(responseHeaders));
+        console.log(`Response body length:`, Math.min(responseBody.length, 1000)); // Limit logged body size
+
+        // Limit response body size for security
+        const maxResponseSize = 50000; // 50KB max
+        const limitedBody = responseBody.length > maxResponseSize 
+          ? responseBody.substring(0, maxResponseSize) + '\n[Response truncated for security]'
+          : responseBody;
+        
+        // Return successful response (don't echo back request headers)
+        res.json({
+          status: response.status,
+          statusText: response.statusText,
+          headers: responseHeaders,
+          body: limitedBody,
+          duration
+        });
+
+      } catch (fetchError: any) {
+        const duration = Date.now() - startTime;
+        
+        console.log(`Request failed after ${duration}ms:`, fetchError.message);
+
+        // Handle different types of fetch errors
+        let errorMessage = 'Request failed';
+        
+        if (fetchError.name === 'TimeoutError') {
+          errorMessage = 'Request timeout after 30 seconds';
+        } else if (fetchError.name === 'AbortError') {
+          errorMessage = 'Request was aborted';
+        } else if (fetchError.code === 'ENOTFOUND') {
+          errorMessage = `DNS lookup failed: ${fetchError.hostname || 'unknown host'}`;
+        } else if (fetchError.code === 'ECONNREFUSED') {
+          errorMessage = 'Connection refused by target server';
+        } else if (fetchError.code === 'ECONNRESET') {
+          errorMessage = 'Connection reset by target server';
+        } else if (fetchError.message) {
+          errorMessage = fetchError.message;
+        }
+
+        res.json({
+          status: 0,
+          statusText: 'Request Failed',
+          headers: {},
+          body: '',
+          duration,
+          error: errorMessage
+        });
+      }
+
+    } catch (error: any) {
+      console.error('Admin API test error:', error);
+      res.status(500).json({
+        error: 'Internal server error',
+        status: 500,
+        statusText: 'Internal Server Error',
+        headers: {},
+        body: '',
+        duration: 0
+      });
     }
   });
 

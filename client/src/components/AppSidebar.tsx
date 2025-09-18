@@ -1,4 +1,4 @@
-import { Home, MessageSquare, Upload, Settings, BarChart3, Target, CreditCard } from "lucide-react";
+import { Home, MessageSquare, Upload, Settings, BarChart3, Target, CreditCard, Wrench } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -54,6 +54,14 @@ const toolsItems = [
   },
 ];
 
+const adminItems = [
+  {
+    title: "API Connectivity Test",
+    url: "/admin/api-test",
+    icon: Wrench,
+  },
+];
+
 export function AppSidebar() {
   const [location] = useLocation();
 
@@ -104,6 +112,28 @@ export function AppSidebar() {
                     asChild
                     isActive={location === item.url}
                     data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}
+                  >
+                    <a href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Admin</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {adminItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton 
+                    asChild
+                    isActive={location === item.url}
+                    data-testid={`link-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     <a href={item.url}>
                       <item.icon />

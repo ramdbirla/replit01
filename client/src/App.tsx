@@ -13,6 +13,7 @@ import Upload from "@/pages/Upload";
 import Analytics from "@/pages/Analytics";
 import Budget from "@/pages/Budget";
 import Settings from "@/pages/Settings";
+import AdminApiTest from "@/pages/AdminApiTest";
 import Landing from "@/pages/Landing";
 import NotFound from "@/pages/not-found";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ function Router() {
           <Route path="/budget" component={Budget} />
           <Route path="/debt" component={() => <div className="p-6">Debt Manager - Coming Soon</div>} />
           <Route path="/settings" component={Settings} />
+          <Route path="/admin/api-test" component={AdminApiTest} />
         </>
       )}
       <Route component={NotFound} />
