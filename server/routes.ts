@@ -168,6 +168,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // SIMPLIFIED TEST ROUTE: Financial analysis (no authentication)
+  app.get('/api/test-analysis', async (req: any, res) => {
+    try {
+      const testUserId = 'test-user-demo';
+      console.log('=== TEST ANALYSIS ===');
+      console.log('Getting analysis for test user:', testUserId);
+      
+      // Get user's financial transactions directly from database
+      const userTransactions = await db.select().from(transactionsTable).where(eq(transactionsTable.userId, testUserId));
+      console.log('Found transactions:', userTransactions.length);
+      
+      if (userTransactions.length === 0) {
+        return res.json({
+          totalIncome: 0,
+          totalExpenses: 0,
+          netIncome: 0,
+          categories: {},
+          monthlyTrends: [],
+          insights: ['Upload bank statements to get started with AI analysis'],
+          recommendations: [],
+          transactionCount: 0
+        });
+      }
+
+      // Analyze spending patterns
+      console.log('Analyzing spending patterns...');
+      const analysis = await analyzeSpendingPatterns(userTransactions);
+      
+      // Generate monthly trends for complete chart data
+      const monthlyTrends = generateMonthlyTrends(userTransactions);
+      
+      const enhancedAnalysis = {
+        ...analysis,
+        monthlyTrends,
+        transactionCount: userTransactions.length
+      };
+
+      console.log('Analysis completed:', {
+        totalIncome: analysis.totalIncome,
+        totalExpenses: analysis.totalExpenses,
+        netIncome: analysis.netIncome,
+        categoryCount: Object.keys(analysis.categories).length,
+        transactionCount: userTransactions.length
+      });
+
+      res.json(enhancedAnalysis);
+    } catch (error) {
+      console.error('Test analysis error:', error);
+      res.status(500).json({ 
+        error: 'Failed to generate analysis',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Get authenticated user info
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {

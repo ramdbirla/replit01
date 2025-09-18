@@ -37,10 +37,25 @@ export default function Upload() {
     checkConsent();
   }, []);
 
-  const handleUploadComplete = (result: UploadResult) => {
+  const handleUploadComplete = async (result: UploadResult) => {
     setUploadResult(result);
-    if (result.analysis) {
-      setAnalysisData(result.analysis);
+    
+    // Fetch fresh analysis data from backend after successful upload
+    try {
+      const analysisData = await api.getAnalysis();
+      setAnalysisData(analysisData);
+    } catch (error) {
+      console.error('Failed to fetch analysis after upload:', error);
+      toast({
+        title: "Analysis Error", 
+        description: "Upload successful, but failed to load analysis. Please refresh the page.",
+        variant: "destructive"
+      });
+      
+      // Fallback to analysis from upload result if available
+      if (result.analysis) {
+        setAnalysisData(result.analysis);
+      }
     }
   };
 
