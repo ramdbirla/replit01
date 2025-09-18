@@ -189,7 +189,8 @@ function displayTestResults(results: ConnectivityTestResult[]): void {
   log("");
   
   if (hasErrors) {
-    log("🚨 AI FEATURES DISABLED: Fix API credentials to enable chat advisor");
+    log("⚠️  API VALIDATION WARNING: Invalid or unreachable API credentials detected");
+    log("   Chat advisor will show 'contact IT Support' message until credentials are fixed");
   } else if (hasWarnings) {
     log("⚠️  PARTIAL AI SETUP: Some features may not be available");
   } else {

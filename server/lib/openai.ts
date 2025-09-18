@@ -204,8 +204,8 @@ Respond in JSON format with these keys:
       totalExpenses,
       netIncome: totalIncome - totalExpenses,
       categories: {},
-      insights: ["Unable to generate AI insights at this time"],
-      recommendations: ["Please try again later for personalized recommendations"]
+      insights: ["AI analysis unavailable - please contact IT Support to verify API credentials"],
+      recommendations: ["Contact IT Support to enable AI-powered recommendations"]
     };
   }
 }
@@ -266,7 +266,7 @@ Respond in JSON format with these keys:
     return {
       suggestedBudget: {},
       savingsTarget: 0,
-      investmentSuggestions: ["Unable to generate investment suggestions at this time"]
+      investmentSuggestions: ["Investment guidance unavailable - please contact IT Support to verify API credentials"]
     };
   }
 }
@@ -387,6 +387,6 @@ Provide an educational response that addresses their question while referencing 
     }
   } catch (error) {
     console.error('Error generating chat response:', error);
-    return "I am currently experiencing technical difficulties. Please try submitting your question again.";
+    return "I'm unable to process your request due to API configuration issues. Please contact IT Support to verify that valid API credentials have been provided for the financial advisor service.";
   }
 }
