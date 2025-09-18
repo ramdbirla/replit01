@@ -215,7 +215,7 @@ export default function AdminApiTest() {
               <Label>Quick Presets</Label>
               <div className="flex gap-2 mt-2">
                 <Button 
-                  variant="outline" 
+                  variant="secondary" 
                   size="sm"
                   onClick={() => loadPreset("openai")}
                   data-testid="button-preset-openai"
@@ -223,7 +223,7 @@ export default function AdminApiTest() {
                   OpenAI
                 </Button>
                 <Button 
-                  variant="outline" 
+                  variant="secondary" 
                   size="sm"
                   onClick={() => loadPreset("azure")}
                   data-testid="button-preset-azure"
@@ -231,7 +231,7 @@ export default function AdminApiTest() {
                   Azure Models
                 </Button>
                 <Button 
-                  variant="outline" 
+                  variant="default" 
                   size="sm"
                   onClick={() => loadPreset("azure-chat")}
                   data-testid="button-preset-azure-chat"
@@ -239,7 +239,7 @@ export default function AdminApiTest() {
                   Azure Chat (Working)
                 </Button>
                 <Button 
-                  variant="outline" 
+                  variant="secondary" 
                   size="sm"
                   onClick={() => loadPreset("openai-chat")}
                   data-testid="button-preset-chat"
@@ -285,7 +285,7 @@ export default function AdminApiTest() {
               <div className="flex items-center justify-between">
                 <Label>Headers</Label>
                 <Button 
-                  variant="outline" 
+                  variant="secondary" 
                   size="sm"
                   onClick={handleAddHeader}
                   data-testid="button-add-header"
@@ -330,7 +330,7 @@ export default function AdminApiTest() {
                       )}
                     </div>
                     <Button
-                      variant="outline"
+                      variant="destructive"
                       size="sm"
                       onClick={() => handleRemoveHeader(key)}
                       data-testid={`button-remove-header-${key.toLowerCase()}`}

@@ -159,7 +159,7 @@ export default function Charts({ data, loading }: ChartsProps) {
                   cy="50%"
                   labelLine={false}
                   label={({ name, percentage }: any) => `${name} ${percentage.toFixed(1)}%`}
-                  outerRadius={80}
+                  outerRadius={60}
                   fill="#8884d8"
                   dataKey="value"
                 >
