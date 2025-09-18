@@ -9,7 +9,9 @@ export function useAuth() {
       user: { 
         email: "demo@financeai.com", 
         id: "demo-user", 
-        name: "Demo User" 
+        name: "Demo User",
+        firstName: "John",
+        lastName: "Smith"
       },
       isLoading: false,
       isAuthenticated: true,

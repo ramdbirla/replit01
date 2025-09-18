@@ -72,17 +72,28 @@ function AuthenticatedApp() {
       <div className="flex h-screen w-full">
         <AppSidebar />
         <div className="flex flex-col flex-1">
-          <header className="banking-header flex items-center justify-between p-4">
+          <header className="banking-header flex items-center justify-between p-3 border-b border-border">
             <SidebarTrigger data-testid="button-sidebar-toggle" />
             <div className="flex items-center gap-2">
-              {(user as any)?.email && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-card/50 rounded-lg border border-card-border">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <span className="text-sm font-medium text-foreground" data-testid="text-user-email">
-                    {(user as any).email}
-                  </span>
-                </div>
-              )}
+              {(() => {
+                const userData = user as any;
+                let displayName = '';
+                if (userData?.firstName && userData?.lastName) {
+                  displayName = `${userData.firstName} ${userData.lastName}`;
+                } else if (userData?.name) {
+                  displayName = userData.name;
+                } else if (userData?.email) {
+                  displayName = userData.email.split('@')[0].charAt(0).toUpperCase() + userData.email.split('@')[0].slice(1);
+                }
+                return displayName ? (
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-card/50 rounded-lg border border-card-border">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <span className="text-sm font-medium text-foreground" data-testid="text-user-name">
+                      {displayName}
+                    </span>
+                  </div>
+                ) : null;
+              })()}
               <Button
                 variant="ghost"
                 size="sm"
@@ -94,7 +105,7 @@ function AuthenticatedApp() {
               <ThemeToggle />
             </div>
           </header>
-          <main className="flex-1 overflow-auto p-6 bg-background">
+          <main className="flex-1 overflow-auto p-4 bg-background">
             <Router />
           </main>
         </div>

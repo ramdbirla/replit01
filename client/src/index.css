@@ -235,7 +235,25 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground text-sm;
+  }
+  
+  /* Remove scrollbars from all containers */
+  .no-scroll {
+    overflow: hidden;
+  }
+  
+  /* Compact spacing for professional look */
+  .compact-spacing {
+    @apply space-y-3;
+  }
+  
+  .compact-padding {
+    @apply p-3;
+  }
+  
+  .compact-card {
+    @apply fintech-card compact-padding;
   }
   
   /* Professional Banking Typography */
@@ -245,18 +263,32 @@
     font-weight: 600;
   }
   
+  /* Compact Professional Font Sizes */
+  .text-xs { font-size: 0.6875rem; } /* 11px */
+  .text-sm { font-size: 0.75rem; }   /* 12px */
+  .text-base { font-size: 0.8125rem; } /* 13px */
+  .text-lg { font-size: 0.9375rem; }   /* 15px */
+  .text-xl { font-size: 1.0625rem; }   /* 17px */
+  .text-2xl { font-size: 1.25rem; }    /* 20px */
+  .text-3xl { font-size: 1.5rem; }     /* 24px */
+  
+  .text-financial-compact {
+    @apply text-sm font-financial;
+    letter-spacing: -0.015em;
+  }
+  
   .text-financial-large {
-    @apply text-2xl font-financial;
+    @apply text-lg font-financial;
     letter-spacing: -0.025em;
   }
   
   .text-financial-xl {
-    @apply text-3xl font-financial;
+    @apply text-xl font-financial;
     letter-spacing: -0.025em;
   }
   
   .text-financial-2xl {
-    @apply text-4xl font-financial;
+    @apply text-2xl font-financial;
     letter-spacing: -0.05em;
   }
 }
@@ -399,15 +431,15 @@
   }
   
   .fintech-metric {
-    @apply text-financial-large;
+    @apply text-financial-compact;
   }
   
   .fintech-metric-large {
-    @apply text-financial-xl;
+    @apply text-financial-large;
   }
   
   .fintech-metric-xl {
-    @apply text-financial-2xl;
+    @apply text-financial-xl;
   }
   
   .chart-container {

@@ -92,56 +92,56 @@ export default function Charts({ data, loading }: ChartsProps) {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="compact-spacing h-full overflow-auto">
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="compact-padding">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Income</p>
-                <p className="text-2xl font-bold text-chart-2" data-testid="chart-total-income">
+                <p className="text-xs text-muted-foreground">Total Income</p>
+                <p className="text-lg font-bold text-chart-2" data-testid="chart-total-income">
                   ${chartData.totalIncome.toLocaleString()}
                 </p>
               </div>
-              <TrendingUp className="w-8 h-8 text-chart-2" />
+              <TrendingUp className="w-6 h-6 text-chart-2" />
             </div>
           </CardContent>
         </Card>
         
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="compact-padding">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total Expenses</p>
-                <p className="text-2xl font-bold text-chart-3" data-testid="chart-total-expenses">
+                <p className="text-xs text-muted-foreground">Total Expenses</p>
+                <p className="text-lg font-bold text-chart-3" data-testid="chart-total-expenses">
                   ${chartData.totalExpenses.toLocaleString()}
                 </p>
               </div>
-              <TrendingDown className="w-8 h-8 text-chart-3" />
+              <TrendingDown className="w-6 h-6 text-chart-3" />
             </div>
           </CardContent>
         </Card>
         
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="compact-padding">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Net Income</p>
-                <p className={`text-2xl font-bold ${
+                <p className="text-xs text-muted-foreground">Net Income</p>
+                <p className={`text-lg font-bold ${
                   chartData.netIncome >= 0 ? 'text-chart-2' : 'text-chart-3'
                 }`} data-testid="chart-net-income">
                   {chartData.netIncome >= 0 ? '+' : ''}${chartData.netIncome.toLocaleString()}
                 </p>
               </div>
-              <DollarSign className="w-8 h-8 text-primary" />
+              <DollarSign className="w-6 h-6 text-primary" />
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Spending by Category - Pie Chart */}
         <Card>
           <CardHeader>
@@ -151,7 +151,7 @@ export default function Charts({ data, loading }: ChartsProps) {
             </p>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="100%" height={200}>
               <PieChart>
                 <Pie
                   data={categoryData}
@@ -182,7 +182,7 @@ export default function Charts({ data, loading }: ChartsProps) {
             </p>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="100%" height={220}>
               <BarChart data={categoryData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis 
@@ -211,7 +211,7 @@ export default function Charts({ data, loading }: ChartsProps) {
             </p>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={400}>
+            <ResponsiveContainer width="100%" height={220}>
               <LineChart data={trendData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />

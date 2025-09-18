@@ -30,12 +30,12 @@ export default function Dashboard({ }: DashboardProps) {
   const netIncome = mockData.monthlyIncome - mockData.monthlyExpenses;
 
   return (
-    <div className="space-y-6">
+    <div className="compact-spacing h-full overflow-auto">
       {/* Professional Banking Hero Section */}
       <div className="fintech-balance-card text-white">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-xl font-semibold opacity-90">Account Balance</h2>
+            <h2 className="text-lg font-semibold opacity-90">Account Balance</h2>
             <p className="text-sm opacity-75">As of today, {new Date().toLocaleDateString()}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -44,7 +44,7 @@ export default function Dashboard({ }: DashboardProps) {
           </div>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <p className="fintech-metric-xl text-white" data-testid="text-total-balance">
               ${mockData.totalBalance.toLocaleString()}
@@ -67,59 +67,59 @@ export default function Dashboard({ }: DashboardProps) {
       </div>
 
       {/* Professional Financial Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="fintech-card p-6">
-          <div className="flex items-center justify-between mb-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="compact-card">
+          <div className="flex items-center justify-between mb-3">
             <div className="p-2 bg-success/10 rounded-lg">
-              <DollarSign className="w-5 h-5 text-success" />
+              <DollarSign className="w-4 h-4 text-success" />
             </div>
             <TrendingUp className="w-5 h-5 text-success" />
           </div>
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-1">Monthly Income</p>
-            <p className="fintech-metric-large text-success" data-testid="text-monthly-income">
+            <p className="text-xs font-medium text-muted-foreground mb-1">Monthly Income</p>
+            <p className="fintech-metric text-success" data-testid="text-monthly-income">
               ${mockData.monthlyIncome.toLocaleString()}
             </p>
-            <p className="text-xs text-muted-foreground mt-2">+2.5% vs last month</p>
+            <p className="text-xs text-muted-foreground mt-1">+2.5% vs last month</p>
           </div>
         </div>
 
-        <div className="fintech-card p-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="compact-card">
+          <div className="flex items-center justify-between mb-3">
             <div className="p-2 bg-warning/10 rounded-lg">
-              <CreditCard className="w-5 h-5 text-warning" />
+              <CreditCard className="w-4 h-4 text-warning" />
             </div>
-            <TrendingDown className="w-5 h-5 text-success" />
+            <TrendingDown className="w-4 h-4 text-success" />
           </div>
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-1">Monthly Expenses</p>
-            <p className="fintech-metric-large text-foreground" data-testid="text-monthly-expenses">
+            <p className="text-xs font-medium text-muted-foreground mb-1">Monthly Expenses</p>
+            <p className="fintech-metric text-foreground" data-testid="text-monthly-expenses">
               ${mockData.monthlyExpenses.toLocaleString()}
             </p>
-            <p className="text-xs text-success mt-2">-1.2% vs last month</p>
+            <p className="text-xs text-success mt-1">-1.2% vs last month</p>
           </div>
         </div>
 
-        <div className="fintech-card p-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="compact-card">
+          <div className="flex items-center justify-between mb-3">
             <div className="p-2 bg-primary/10 rounded-lg">
-              <PiggyBank className="w-5 h-5 text-primary" />
+              <PiggyBank className="w-4 h-4 text-primary" />
             </div>
-            <TrendingUp className="w-5 h-5 text-primary" />
+            <TrendingUp className="w-4 h-4 text-primary" />
           </div>
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-1">Monthly Savings</p>
-            <p className="fintech-metric-large text-primary" data-testid="text-savings">
+            <p className="text-xs font-medium text-muted-foreground mb-1">Monthly Savings</p>
+            <p className="fintech-metric text-primary" data-testid="text-savings">
               ${mockData.savings.toLocaleString()}
             </p>
-            <p className="text-xs text-muted-foreground mt-2">Goal: $1,500/month</p>
+            <p className="text-xs text-muted-foreground mt-1">Goal: $1,500/month</p>
           </div>
         </div>
 
-        <div className="fintech-card p-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="compact-card">
+          <div className="flex items-center justify-between mb-3">
             <div className="p-2 bg-accent/10 rounded-lg">
-              <Target className="w-5 h-5 text-accent" />
+              <Target className="w-4 h-4 text-accent" />
             </div>
             <div className="flex items-center gap-1">
               <div className="w-2 h-2 bg-success rounded-full"></div>
@@ -127,25 +127,25 @@ export default function Dashboard({ }: DashboardProps) {
             </div>
           </div>
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-1">Emergency Fund</p>
-            <p className="fintech-metric-large text-accent" data-testid="text-emergency-fund">
+            <p className="text-xs font-medium text-muted-foreground mb-1">Emergency Fund</p>
+            <p className="fintech-metric text-accent" data-testid="text-emergency-fund">
               ${mockData.emergencyFund.toLocaleString()}
             </p>
-            <p className="text-xs text-success mt-2">3 months expenses covered</p>
+            <p className="text-xs text-success mt-1">3 months expenses covered</p>
           </div>
         </div>
       </div>
 
       {/* Professional Expense Analysis */}
       <div className="fintech-card">
-        <div className="p-6 border-b border-card-border">
-          <h3 className="text-xl font-bold text-foreground">Spending Analysis</h3>
-          <p className="text-sm text-muted-foreground font-medium">
+        <div className="compact-padding border-b border-card-border">
+          <h3 className="text-lg font-bold text-foreground">Spending Analysis</h3>
+          <p className="text-xs text-muted-foreground font-medium">
             Category breakdown for current month
           </p>
         </div>
-        <div className="p-6">
-          <div className="space-y-4">
+        <div className="compact-padding">
+          <div className="space-y-3">
             {mockData.expenseCategories.map((category, index) => (
               <div key={category.name} className="space-y-2">
                 <div className="flex justify-between items-center">
@@ -173,30 +173,30 @@ export default function Dashboard({ }: DashboardProps) {
 
       {/* Professional AI Recommendations */}
       <div className="fintech-card">
-        <div className="p-6 border-b border-card-border">
-          <h3 className="text-xl font-bold text-foreground">AI Investment Advisor</h3>
-          <p className="text-sm text-muted-foreground font-medium">
+        <div className="compact-padding border-b border-card-border">
+          <h3 className="text-lg font-bold text-foreground">AI Investment Advisor</h3>
+          <p className="text-xs text-muted-foreground font-medium">
             Personalized recommendations based on your financial profile
           </p>
         </div>
-        <div className="p-6 space-y-4">
-          <div className="p-4 bg-chart-2/10 rounded-lg border border-chart-2/20">
-            <h4 className="font-medium text-chart-2 mb-2">Budget Optimization</h4>
-            <p className="text-sm text-muted-foreground">
+        <div className="compact-padding space-y-3">
+          <div className="p-3 bg-chart-2/10 rounded-lg border border-chart-2/20">
+            <h4 className="text-sm font-medium text-chart-2 mb-1">Budget Optimization</h4>
+            <p className="text-xs text-muted-foreground">
               Consider reducing dining expenses by $200/month through meal planning. 
               This could increase your monthly savings by 19%.
             </p>
           </div>
-          <div className="p-4 bg-primary/10 rounded-lg border border-primary/20">
-            <h4 className="font-medium text-primary mb-2">Investment Opportunity</h4>
-            <p className="text-sm text-muted-foreground">
+          <div className="p-3 bg-primary/10 rounded-lg border border-primary/20">
+            <h4 className="text-sm font-medium text-primary mb-1">Investment Opportunity</h4>
+            <p className="text-xs text-muted-foreground">
               With your current savings rate, consider a low-cost S&P 500 index fund 
               for long-term growth.
             </p>
           </div>
-          <div className="p-4 bg-chart-3/10 rounded-lg border border-chart-3/20">
-            <h4 className="font-medium text-chart-3 mb-2">Debt Management</h4>
-            <p className="text-sm text-muted-foreground">
+          <div className="p-3 bg-chart-3/10 rounded-lg border border-chart-3/20">
+            <h4 className="text-sm font-medium text-chart-3 mb-1">Debt Management</h4>
+            <p className="text-xs text-muted-foreground">
               Pay an extra $150/month on your highest interest credit card to save 
               $847 in interest over 2 years.
             </p>
