@@ -12,6 +12,7 @@ import Chat from "@/pages/Chat";
 import Upload from "@/pages/Upload";
 import Analytics from "@/pages/Analytics";
 import Budget from "@/pages/Budget";
+import Debt from "@/pages/Debt";
 import Settings from "@/pages/Settings";
 import AdminApiTest from "@/pages/AdminApiTest";
 import Landing from "@/pages/Landing";
@@ -44,7 +45,7 @@ function Router() {
           <Route path="/upload" component={Upload} />
           <Route path="/analytics" component={Analytics} />
           <Route path="/budget" component={Budget} />
-          <Route path="/debt" component={() => <div className="p-6">Debt Manager - Coming Soon</div>} />
+          <Route path="/debt" component={Debt} />
           <Route path="/settings" component={Settings} />
           <Route path="/admin/api-test" component={AdminApiTest} />
         </>
