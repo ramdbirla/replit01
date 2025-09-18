@@ -273,54 +273,42 @@ Respond in JSON format with these keys:
 
 export async function generateChatResponse(userMessage: string, transactions: Transaction[], analysisContext?: SpendingAnalysis): Promise<string> {
   try {
-    let contextPrompt = "EDUCATIONAL DISCLAIMER: This analysis is for educational purposes only and should not be considered personalized financial advice. Please consult with a qualified financial advisor for specific recommendations.\n\nYou are reviewing a user's financial situation for educational purposes. ";
+    let contextPrompt = "You are a helpful financial advisor assistant. ";
     
     if (analysisContext && transactions.length > 0) {
       const savingsRate = analysisContext.totalIncome > 0 ? 
         ((analysisContext.netIncome / analysisContext.totalIncome) * 100).toFixed(1) : '0';
       
-      contextPrompt = `EDUCATIONAL DISCLAIMER: This analysis is for educational purposes only and should not be considered personalized financial advice. Please consult with a qualified financial advisor for specific recommendations.
+      contextPrompt = `You have access to the user's financial data. Here's their current financial situation:
 
-USER'S FINANCIAL DATA FOR EDUCATIONAL REVIEW:
-
-INCOME & CASH FLOW ANALYSIS (Table 1):
+FINANCIAL OVERVIEW:
 - Monthly Income: $${analysisContext.totalIncome.toFixed(2)}
 - Monthly Expenses: $${analysisContext.totalExpenses.toFixed(2)}
 - Net Cash Flow: $${analysisContext.netIncome.toFixed(2)}
 - Current Savings Rate: ${savingsRate}%
-- Financial Profile: ${analysisContext.netIncome > 0 ? 'Positive cash flow observed' : 'Expenses exceed income'}
+- Financial Health: ${analysisContext.netIncome > 0 ? 'Positive cash flow' : 'Expenses exceed income'}
 
-SPENDING BREAKDOWN BY CATEGORY (Table 2):
+SPENDING BY CATEGORY:
 ${Object.entries(analysisContext.categories)
   .sort(([,a], [,b]) => b.amount - a.amount)
   .map(([cat, data]) => 
-    `• ${cat}: $${data.amount.toFixed(2)} (${data.percentage.toFixed(1)}% of expenses, ${data.transactions} transactions)`
+    `• ${cat}: $${data.amount.toFixed(2)} (${data.percentage.toFixed(1)}% of total spending)`
   ).join('\\n')}
 
-TRANSACTION ANALYSIS SUMMARY (Table 3):
+TRANSACTION SUMMARY:
 - Total transactions analyzed: ${transactions.length}
-- Average transaction size: $${(analysisContext.totalExpenses / transactions.filter(t => t.type === 'expense').length || 0).toFixed(2)}
-- Current monthly surplus: $${Math.max(0, analysisContext.netIncome).toFixed(2)}
+- Average transaction: $${(analysisContext.totalExpenses / transactions.filter(t => t.type === 'expense').length || 0).toFixed(2)}
+- Monthly surplus available: $${Math.max(0, analysisContext.netIncome).toFixed(2)}
 
 `;
     } else {
-      contextPrompt += "No transaction data available. Provide general financial education and encourage the user to upload their bank statements for educational analysis.\\n";
+      contextPrompt += "The user hasn't uploaded their bank statements yet. Encourage them to upload their data for personalized insights and provide general financial guidance.\\n";
     }
 
     const prompt = `${contextPrompt}
-User Question: "${userMessage}"
+User's question: "${userMessage}"
 
-INSTRUCTIONS FOR EDUCATIONAL RESPONSE:
-1. Answer the user's question using their financial data for educational context
-2. Reference specific numbers from their Financial Data tables by name (Table 1, Table 2, etc.)
-3. Provide educational information with general guidelines, not specific advice
-4. If asked about investments or tax advice, politely decline and provide educational resources
-5. Reference their actual spending categories from Table 2 when discussing spending patterns
-6. Maintain a calm, precise, professional tone without emojis
-7. Include educational disclaimers when appropriate
-8. If regulated advice is requested, redirect to educational alternatives
-
-Provide an educational response that addresses their question while referencing their specific financial data tables.`;
+Respond naturally and conversationally. Use their specific financial data to give personalized insights. Be helpful, direct, and actionable while keeping responses concise (under 400 words). Vary your response style - sometimes lead with numbers, sometimes with advice, sometimes with questions back to them.`;
 
     // Use direct fetch for Azure OpenAI since the SDK doesn't work with this endpoint
     const azureKey = process.env.AZURE_OPENAI_API_KEY?.trim();
@@ -335,14 +323,15 @@ Provide an educational response that addresses their question while referencing 
         messages: [
           {
             role: "system",
-            content: "You are FinAdvisor, a conservative financial education assistant. Provide concise, actionable financial education. Reference user's data tables when giving specific recommendations. Keep responses focused and under 500 words."
+            content: "You are a friendly, knowledgeable financial advisor. Give practical, personalized advice based on the user's actual financial data. Be conversational, helpful, and direct. Mix data-driven insights with actionable recommendations. Keep responses natural and engaging."
           },
           {
             role: "user",
             content: prompt
           }
         ],
-        max_completion_tokens: 2000
+        max_completion_tokens: 2000,
+        temperature: 0.7
       };
 
       console.log(`Making direct Azure OpenAI API call to: ${apiUrl}`);
@@ -397,13 +386,14 @@ Provide an educational response that addresses their question while referencing 
         messages: [
           {
             role: "system",
-            content: "You are FinAdvisor, a conservative financial education assistant. Tone: precise, calm, professional, no emojis. Always focus on education over specific advice. Reference user's charts and tables by name when citing numbers. If asked for regulated advice (stock picks, tax/legal), politely decline and provide educational alternatives. Keep responses informative but measured."
+            content: "You are a friendly, knowledgeable financial advisor. Give practical, personalized advice based on the user's actual financial data. Be conversational, helpful, and direct. Mix data-driven insights with actionable recommendations. Keep responses natural and engaging."
           },
           {
             role: "user",
             content: prompt
           }
         ],
+        temperature: 0.7,
       });
 
       return response.choices[0].message.content || "I apologize, but I am unable to provide an analysis at this time. Please try your question again.";
