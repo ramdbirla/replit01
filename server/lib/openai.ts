@@ -330,8 +330,8 @@ Respond naturally and conversationally. Use their specific financial data to giv
             content: prompt
           }
         ],
-        max_completion_tokens: 2000,
-        temperature: 0.7
+        max_completion_tokens: 2000
+        // Note: gpt-5-mini model only supports default temperature (1), custom temperature values not supported
       };
 
       console.log(`Making direct Azure OpenAI API call to: ${apiUrl}`);
@@ -392,8 +392,8 @@ Respond naturally and conversationally. Use their specific financial data to giv
             role: "user",
             content: prompt
           }
-        ],
-        temperature: 0.7,
+        ]
+        // Note: Removing temperature for compatibility with Azure gpt-5-mini model
       });
 
       return response.choices[0].message.content || "I apologize, but I am unable to provide an analysis at this time. Please try your question again.";
