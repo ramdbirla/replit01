@@ -42,16 +42,18 @@ function getOpenAI(): OpenAI {
   cachedEndpoint = endpoint;
   
   if (isAzure) {
+    // Try the standard Azure OpenAI pattern first
+    const baseUrl = `${endpoint}/openai/deployments/gpt-35-turbo/`;
     cachedClient = new OpenAI({
       apiKey: key,
-      baseURL: `${endpoint}/openai/deployments/gpt-4/`,
-      defaultQuery: { 'api-version': '2024-06-01' },
+      baseURL: baseUrl,
+      defaultQuery: { 'api-version': '2025-04-01-preview' },
       defaultHeaders: {
         'api-key': key,
       },
     });
     isUsingAzure = true;
-    console.log(`Azure OpenAI client initialized with endpoint: ${endpoint}`);
+    console.log(`Azure OpenAI client initialized with endpoint: ${endpoint} and baseURL: ${baseUrl}`);
   } else {
     cachedClient = new OpenAI({ apiKey: key });
     isUsingAzure = false;
@@ -320,21 +322,69 @@ INSTRUCTIONS FOR EDUCATIONAL RESPONSE:
 
 Provide an educational response that addresses their question while referencing their specific financial data tables.`;
 
-    const response = await getOpenAI().chat.completions.create({
-      model: isUsingAzure ? "gpt-4" : "gpt-5",
-      messages: [
-        {
-          role: "system",
-          content: "You are FinAdvisor, a conservative financial education assistant. Tone: precise, calm, professional, no emojis. Always focus on education over specific advice. Reference user's charts and tables by name when citing numbers. If asked for regulated advice (stock picks, tax/legal), politely decline and provide educational alternatives. Keep responses informative but measured."
-        },
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-    });
+    // Use direct fetch for Azure OpenAI since the SDK doesn't work with this endpoint
+    const azureKey = process.env.AZURE_OPENAI_API_KEY?.trim();
+    const azureEndpoint = process.env.AZURE_OPENAI_ENDPOINT?.trim();
+    
+    if (azureKey && azureEndpoint) {
+      // Use the working Azure endpoint pattern from connectivity test
+      const apiUrl = `${azureEndpoint}/openai/responses?api-version=2025-04-01-preview`;
+      
+      const requestBody = {
+        model: "gpt-4",
+        messages: [
+          {
+            role: "system",
+            content: "You are FinAdvisor, a conservative financial education assistant. Tone: precise, calm, professional, no emojis. Always focus on education over specific advice. Reference user's charts and tables by name when citing numbers. If asked for regulated advice (stock picks, tax/legal), politely decline and provide educational alternatives. Keep responses informative but measured."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        max_tokens: 1000,
+        temperature: 0.7
+      };
 
-    return response.choices[0].message.content || "I apologize, but I am unable to provide an analysis at this time. Please try your question again.";
+      console.log(`Making direct Azure OpenAI API call to: ${apiUrl}`);
+      
+      const fetchResponse = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'api-key': azureKey,
+        },
+        body: JSON.stringify(requestBody),
+      });
+
+      if (!fetchResponse.ok) {
+        const errorText = await fetchResponse.text();
+        console.error(`Azure OpenAI API error (${fetchResponse.status}):`, errorText);
+        throw new Error(`Azure API error: ${fetchResponse.status} - ${errorText}`);
+      }
+
+      const responseData = await fetchResponse.json();
+      console.log('Azure OpenAI response received successfully');
+      
+      return responseData.choices?.[0]?.message?.content || "I apologize, but I am unable to provide an analysis at this time. Please try your question again.";
+    } else {
+      // Fallback to regular OpenAI if Azure credentials not available
+      const response = await getOpenAI().chat.completions.create({
+        model: "gpt-5",
+        messages: [
+          {
+            role: "system",
+            content: "You are FinAdvisor, a conservative financial education assistant. Tone: precise, calm, professional, no emojis. Always focus on education over specific advice. Reference user's charts and tables by name when citing numbers. If asked for regulated advice (stock picks, tax/legal), politely decline and provide educational alternatives. Keep responses informative but measured."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+      });
+
+      return response.choices[0].message.content || "I apologize, but I am unable to provide an analysis at this time. Please try your question again.";
+    }
   } catch (error) {
     console.error('Error generating chat response:', error);
     return "I am currently experiencing technical difficulties. Please try submitting your question again.";

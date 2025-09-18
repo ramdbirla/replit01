@@ -105,8 +105,8 @@ async function testAzureOpenAIConnectivity(results: ConnectivityTestResult[]): P
   }
 
   try {
-    // Test basic endpoint connectivity first
-    const testUrl = `${azureEndpoint}/openai/deployments?api-version=2024-06-01`;
+    // Test basic endpoint connectivity using the working endpoint pattern
+    const testUrl = `${azureEndpoint}/openai/responses?api-version=2025-04-01-preview`;
     
     const response = await fetch(testUrl, {
       method: 'GET',
