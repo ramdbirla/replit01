@@ -133,7 +133,7 @@ export default function AdminApiTest() {
         url: "https://api.openai.com/v1/models",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": "Bearer sk-your-key-here"
+          "Authorization": "Bearer [OPENAI_API_KEY from environment]"
         },
         body: ""
       },
@@ -164,7 +164,7 @@ export default function AdminApiTest() {
         url: "https://api.openai.com/v1/chat/completions",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": "Bearer sk-your-key-here"
+          "Authorization": "Bearer [OPENAI_API_KEY from environment]"
         },
         body: JSON.stringify({
           model: "gpt-3.5-turbo",
