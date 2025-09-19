@@ -1,23 +1,54 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Target, Plus, Edit } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Target, Plus, Edit, Save, X } from "lucide-react";
 
 export default function Budget() {
   // TODO: Remove mock data when integrating with real backend
-  const budgetCategories = [
+  const [budgetCategories, setBudgetCategories] = useState([
     { name: "Housing", budgeted: 1200, spent: 1200, limit: 1300 },
     { name: "Food & Dining", budgeted: 500, spent: 650, limit: 600 },
     { name: "Transportation", budgeted: 400, spent: 420, limit: 450 },
     { name: "Entertainment", budgeted: 200, spent: 300, limit: 250 },
     { name: "Shopping", budgeted: 300, spent: 180, limit: 350 },
     { name: "Utilities", budgeted: 250, spent: 280, limit: 300 },
-  ];
+  ]);
+  
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editValues, setEditValues] = useState({ budgeted: 0, limit: 0 });
 
   const getStatus = (spent: number, budgeted: number, limit: number) => {
     if (spent <= budgeted) return { status: "good", color: "bg-chart-2" };
     if (spent <= limit) return { status: "warning", color: "bg-chart-3" };
     return { status: "over", color: "bg-destructive" };
+  };
+
+  const handleEditClick = (index: number) => {
+    setEditingIndex(index);
+    setEditValues({
+      budgeted: budgetCategories[index].budgeted,
+      limit: budgetCategories[index].limit
+    });
+  };
+
+  const handleSaveEdit = () => {
+    if (editingIndex !== null) {
+      const updatedCategories = [...budgetCategories];
+      updatedCategories[editingIndex] = {
+        ...updatedCategories[editingIndex],
+        budgeted: editValues.budgeted,
+        limit: editValues.limit
+      };
+      setBudgetCategories(updatedCategories);
+      setEditingIndex(null);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingIndex(null);
   };
 
   return (
@@ -81,9 +112,53 @@ export default function Budget() {
                         Budget: ${category.budgeted}
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" data-testid={`button-edit-budget-${index}`}>
-                      <Edit className="w-4 h-4" />
-                    </Button>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          data-testid={`button-edit-budget-${index}`}
+                          onClick={() => handleEditClick(index)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Edit Budget for {category.name}</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div>
+                            <label className="text-sm font-medium">Budget Amount</label>
+                            <Input
+                              type="number"
+                              value={editingIndex === index ? editValues.budgeted : category.budgeted}
+                              onChange={(e) => setEditValues({...editValues, budgeted: parseInt(e.target.value) || 0})}
+                              data-testid="input-budget-amount"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium">Limit Amount</label>
+                            <Input
+                              type="number"
+                              value={editingIndex === index ? editValues.limit : category.limit}
+                              onChange={(e) => setEditValues({...editValues, limit: parseInt(e.target.value) || 0})}
+                              data-testid="input-budget-limit"
+                            />
+                          </div>
+                          <div className="flex gap-2">
+                            <Button onClick={handleSaveEdit} data-testid="button-save-budget">
+                              <Save className="w-4 h-4 mr-2" />
+                              Save
+                            </Button>
+                            <Button variant="outline" onClick={handleCancelEdit}>
+                              <X className="w-4 h-4 mr-2" />
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
                   </div>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">

@@ -118,35 +118,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('User message:', message);
       console.log('Getting transactions for test user:', testUserId);
       
-      // Get user's financial transactions directly from database
-      const userTransactions = await db.select().from(transactionsTable).where(eq(transactionsTable.userId, testUserId));
-      console.log('Found transactions:', userTransactions.length);
+      let userTransactions: any[] = [];
+      let analysisContext: any = undefined;
       
-      let analysisContext;
-      
-      if (userTransactions.length > 0) {
-        console.log('Analyzing spending patterns...');
-        analysisContext = await analyzeSpendingPatterns(userTransactions);
-        console.log('Analysis completed:', {
-          totalIncome: analysisContext.totalIncome,
-          totalExpenses: analysisContext.totalExpenses,
-          netIncome: analysisContext.netIncome,
-          categoryCount: Object.keys(analysisContext.categories).length
-        });
+      // Try to get user's financial transactions from database with fallback
+      try {
+        userTransactions = await db.select().from(transactionsTable).where(eq(transactionsTable.userId, testUserId));
+        console.log('Found transactions:', userTransactions.length);
+        
+        if (userTransactions.length > 0) {
+          console.log('Analyzing spending patterns...');
+          analysisContext = await analyzeSpendingPatterns(userTransactions);
+          console.log('Analysis completed:', {
+            totalIncome: analysisContext.totalIncome,
+            totalExpenses: analysisContext.totalExpenses,
+            netIncome: analysisContext.netIncome,
+            categoryCount: Object.keys(analysisContext.categories).length
+          });
+        }
+      } catch (dbError: any) {
+        console.log('Database unavailable for test chat, using fallback mode:', dbError?.message || 'Unknown error');
+        userTransactions = [];
+        analysisContext = undefined;
       }
 
       // Generate monthly trends for complete chart data
       let enhancedAnalysis = analysisContext;
       if (analysisContext && userTransactions.length > 0) {
-        const monthlyTrends = generateMonthlyTrends(userTransactions);
-        enhancedAnalysis = {
-          ...analysisContext,
-          monthlyTrends,
-          transactionCount: userTransactions.length
-        };
+        try {
+          const monthlyTrends = generateMonthlyTrends(userTransactions);
+          enhancedAnalysis = {
+            ...analysisContext,
+            monthlyTrends,
+            transactionCount: userTransactions.length
+          };
+        } catch (trendError: any) {
+          console.log('Error generating trends, using basic analysis:', trendError?.message || 'Unknown error');
+          enhancedAnalysis = analysisContext;
+        }
       }
 
-      // Generate AI response with financial context
+      // Generate AI response with financial context (this should work even without DB)
       console.log('Generating AI response...');
       const aiResponse = await generateChatResponse(message, userTransactions, analysisContext);
       console.log('AI response length:', aiResponse.length);
@@ -156,7 +168,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         hasTransactionData: userTransactions.length > 0,
         transactionCount: userTransactions.length,
         analysis: enhancedAnalysis || null,
-        testMode: true
+        testMode: true,
+        fallbackMode: userTransactions.length === 0
       });
     } catch (error) {
       console.error('Test chat error:', error);
@@ -361,42 +374,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const userId = req.user.claims.sub;
-      // Get user's financial context
-      const transactions = await storage.getTransactionsByUserId(userId);
-      let analysisContext;
+      let transactions: any[] = [];
+      let analysisContext: any = undefined;
       
-      if (transactions.length > 0) {
-        analysisContext = await analyzeSpendingPatterns(transactions);
+      // Try to get user's financial context, but don't fail if database is down
+      try {
+        transactions = await storage.getTransactionsByUserId(userId);
+        if (transactions.length > 0) {
+          analysisContext = await analyzeSpendingPatterns(transactions);
+        }
+      } catch (dbError: any) {
+        console.log('Database unavailable for chat context, using fallback mode:', dbError?.message || 'Unknown error');
+        transactions = [];
+        analysisContext = undefined;
       }
 
       // Generate AI response
       const aiResponse = await generateChatResponse(message, transactions, analysisContext);
       
-      // Save conversation
-      const conversationMessages: Message[] = [
-        { role: 'user', content: message, timestamp: new Date() },
-        { role: 'assistant', content: aiResponse, timestamp: new Date() }
-      ];
+      // Try to save conversation, but don't fail if database is down
+      let conversationId = null;
+      try {
+        const conversationMessages: Message[] = [
+          { role: 'user', content: message, timestamp: new Date() },
+          { role: 'assistant', content: aiResponse, timestamp: new Date() }
+        ];
 
-      // Get or create conversation
-      let conversation = await storage.getLatestConversation(userId);
-      
-      if (conversation) {
-        // Update existing conversation
-        const existingMessages = conversation.messages as Message[];
-        const updatedMessages = [...existingMessages, ...conversationMessages];
-        conversation = await storage.updateConversation(conversation.id, updatedMessages);
-      } else {
-        // Create new conversation
-        conversation = await storage.createConversation({
-          userId,
-          messages: conversationMessages
-        });
+        // Get or create conversation
+        let conversation = await storage.getLatestConversation(userId);
+        
+        if (conversation) {
+          // Update existing conversation
+          const existingMessages = conversation.messages as Message[];
+          const updatedMessages = [...existingMessages, ...conversationMessages];
+          conversation = await storage.updateConversation(conversation.id, updatedMessages);
+        } else {
+          // Create new conversation
+          conversation = await storage.createConversation({
+            userId,
+            messages: conversationMessages
+          });
+        }
+        
+        conversationId = conversation?.id;
+      } catch (dbError: any) {
+        console.log('Database unavailable for conversation storage, continuing without saving:', dbError?.message || 'Unknown error');
       }
 
       res.json({
         response: aiResponse,
-        conversationId: conversation?.id
+        conversationId
       });
     } catch (error) {
       console.error('Chat error:', error);
