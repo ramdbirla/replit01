@@ -1,4 +1,4 @@
-import { Home, MessageSquare, Upload, Settings, BarChart3, Target, CreditCard, Wrench } from "lucide-react";
+import { Home, MessageSquare, Upload, Settings, BarChart3, Target, CreditCard, Wrench, FileText } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -33,6 +33,11 @@ const mainItems = [
     title: "Analytics",
     url: "/analytics",
     icon: BarChart3,
+  },
+  {
+    title: "Reports",
+    url: "/reports",
+    icon: FileText,
   }
 ];
 

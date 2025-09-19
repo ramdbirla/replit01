@@ -77,3 +77,17 @@ Preferred communication style: Simple, everyday language.
 - **Security**: Virus scanning service for uploaded files
 - **Email**: Email service for notifications and verification
 - **Analytics**: User analytics for application improvement
+
+## Recent Features
+
+### Reports Feature (September 2025)
+- **PDF Generation**: Implemented downloadable PDF reports for Income, Expenses, Investments, and Loans using jsPDF and jsPDF-autotable libraries
+- **Navigation**: Added Reports option to the main navigation menu in the sidebar
+- **Report Types**: Four comprehensive report types:
+  - Income Report: Monthly income breakdown, trends, and savings rate analysis
+  - Expenses Report: Category-wise spending analysis and budget comparison
+  - Investments Report: Portfolio overview with performance metrics and returns
+  - Loans Report: Outstanding debt summary with payment schedules and interest rates
+- **User Experience**: Professional financial report layout with company branding, current date, summary statistics, and detailed data tables
+- **Error Handling**: Robust error handling with user-friendly toast notifications for success and failure states
+- **Mock Data**: Uses realistic financial data for demonstration purposes with proper formatting and calculations

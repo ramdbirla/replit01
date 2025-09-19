@@ -13,6 +13,7 @@ import Upload from "@/pages/Upload";
 import Analytics from "@/pages/Analytics";
 import Budget from "@/pages/Budget";
 import Debt from "@/pages/Debt";
+import Reports from "@/pages/Reports";
 import Settings from "@/pages/Settings";
 import AdminApiTest from "@/pages/AdminApiTest";
 import Landing from "@/pages/Landing";
@@ -46,6 +47,7 @@ function Router() {
           <Route path="/analytics" component={Analytics} />
           <Route path="/budget" component={Budget} />
           <Route path="/debt" component={Debt} />
+          <Route path="/reports" component={Reports} />
           <Route path="/settings" component={Settings} />
           <Route path="/admin/api-test" component={AdminApiTest} />
         </>
