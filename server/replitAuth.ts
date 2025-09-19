@@ -6,6 +6,7 @@ import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
+import MemoryStore from "memorystore";
 import { storage } from "./storage";
 
 if (!process.env.REPLIT_DOMAINS) {
@@ -22,15 +23,30 @@ const getOidcConfig = memoize(
   { maxAge: 3600 * 1000 }
 );
 
+async function testDatabaseConnection(): Promise<boolean> {
+  try {
+    // Try a simple connection test to see if database is available
+    const { neon } = await import('@neondatabase/serverless');
+    const sql = neon(process.env.DATABASE_URL!);
+    await sql`SELECT 1`;
+    return true;
+  } catch (error) {
+    console.log("[session] Database connectivity test failed, using in-memory session store");
+    return false;
+  }
+}
+
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
+  
+  // For now, use memory store to avoid Neon endpoint issues
+  // This can be switched back to PostgreSQL when the endpoint is stable
+  console.log("[session] Using in-memory session store due to Neon endpoint issues");
+  const MemStore = MemoryStore(session);
+  const sessionStore = new MemStore({
+    checkPeriod: sessionTtl, // prune expired entries every session TTL
   });
+  
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
